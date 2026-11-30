@@ -14,7 +14,11 @@ export const roles: Role[] = [
     period: "May 2023 - Aug 2026",
     points: [
       "Built dashboards and custom reporting tools for the merchant analytics platform, serving 20,000+ merchants. As the team evolved, I became the platform's sole frontend developer.",
-      "Built the custom analytics reports product through two architectural generations, from canned reports with pre-selected metrics and dimensions to fully customizable reports. Collaborated closely with backend and data engineers.",
+      "Sole frontend owner of Custom Analytics Reporting, launched to all Recharge merchants in July 2026. Took it through two architectural generations, from canned reports with pre-selected metrics and dimensions to fully customizable reports, and owned the Recharts visualization UI and the API contract alongside a backend engineer.",
+      "Expanded the LLM-powered SMS concierge, where subscribers manage their subscriptions over text, into the UK. Built the React/TypeScript signup form and the Python/Flask flow that submits merchant details to Twilio for regulatory approval, and extended the status webhook to handle pending, approved and rejected states with email notification.",
+      "Part of the team that moved the analytics platform from daily flat-file exports to a Snowflake pipeline with 4x daily data freshness. Worked into the Python/Flask API on response shapes, serialization, and tracing issues into the query layer.",
+      "Built the analytics UI on Recharge's internal design system, reviewed design-system merge requests, and contributed new components to it.",
+      "Built an agentic development workflow with Claude Code and MCP integrations across Jira, Figma and Slack, assembling ticket context and codebase structure into reviewed implementation plans before writing code.",
     ],
   },
   {
