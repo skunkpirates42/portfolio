@@ -25,4 +25,4 @@ immediately without the UI drifting out of sync with the server.
 We used Zustand for client state, keeping the store deliberately small and colocated
 with the flows that own it, rather than one global object every component reaches into.
 Redis fronted the reads that would otherwise hit Postgres on every portal load, and
-Twilio handled the notification path.
+Twilio sent the SMS login codes subscribers used to sign in.
