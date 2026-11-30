@@ -7,7 +7,7 @@ export const personSchema = {
   "@type": "Person",
   name: "Peter Ramos",
   url: "https://www.peterramos.dev/",
-  jobTitle: "Senior Full-Stack Engineer",
+  jobTitle: "Senior Frontend / Full-Stack Engineer",
   sameAs: contactLinks
     .filter((link) => profileLinkLabels.includes(link.label))
     .map((link) => link.href),
