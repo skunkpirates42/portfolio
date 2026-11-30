@@ -16,13 +16,13 @@ I led the architectural design and development of the rebuild.
 
 #### What the rebuild had to solve
 
-A portal is embedded in someone else's brand, so it has to be themeable without forking
-per merchant, and it has to stay responsive on the mid-range phones most subscribers
-actually use. State is the hard part: subscription mutations are asynchronous and
-frequently optimistic, and a subscriber who taps skip needs to see it take effect
-immediately without the UI drifting out of sync with the server.
+A portal is embedded in someone else's brand, so it has to be themeable per merchant
+without forking, which we handled with CSS variables. It also has to be responsive,
+because most subscribers open it on their phones. State is the hard part: subscription
+mutations are asynchronous and frequently optimistic, and a subscriber who taps skip
+needs to see it take effect immediately without the UI drifting out of sync with the
+server.
 
 We used Zustand for client state, keeping the store deliberately small and colocated
 with the flows that own it, rather than one global object every component reaches into.
-Redis fronted the reads that would otherwise hit Postgres on every portal load, and
 Twilio sent the SMS login codes subscribers used to sign in.
