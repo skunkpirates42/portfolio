@@ -2,8 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Hero from "../components/Hero.astro";
 import CaseStudy from "../components/CaseStudy.astro";
-import AgenticSection from "../components/AgenticSection.astro";
-import StoryTimeline from "../components/StoryTimeline.astro";
+import About from "../components/About.astro";
 import SelectedWork from "../components/SelectedWork.astro";
 import ResumeSection from "../components/ResumeSection.astro";
 import Contact from "../components/Contact.astro";
@@ -20,12 +19,11 @@ const caseStudies = (await getCollection("case-studies")).sort(
 >
   <Hero />
   <section id="work" class="mx-auto max-w-5xl px-6 py-16">
-    <h2 class="text-[11px] uppercase tracking-[0.22em] text-faint">Case studies</h2>
+    <h2 class="text-3xl font-bold sm:text-4xl">Work</h2>
     {caseStudies.map((entry) => <CaseStudy entry={entry} />)}
   </section>
   <ResumeSection />
   <SelectedWork />
-  <AgenticSection />
-  <StoryTimeline />
+  <About />
   <Contact />
 </BaseLayout>

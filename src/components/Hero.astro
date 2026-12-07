@@ -21,11 +21,11 @@ const [resume, ...rest] = contactLinks;
     As the team evolved, I became the platform's sole frontend developer.
   </p>
 
-  <ul class="mt-9 flex flex-wrap gap-3">
+  <ul class="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">
     <li>
       <a
         href={resume.href}
-        class="inline-block rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-[#04120F] transition-colors hover:bg-accent/85"
+        class="inline-block rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent/90"
       >
         {resume.label}
       </a>
@@ -35,7 +35,7 @@ const [resume, ...rest] = contactLinks;
         <li>
           <a
             href={link.href}
-            class="inline-block rounded-xl border border-line bg-surface px-5 py-2.5 text-sm font-medium transition-colors hover:border-line-strong hover:text-ink"
+            class="text-sm font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-ink"
           >
             {link.label}
           </a>
