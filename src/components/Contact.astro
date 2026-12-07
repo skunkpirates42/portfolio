@@ -13,13 +13,13 @@ import { contactLinks } from "../data/links";
       platforms, or how agents are changing the job, I would like to hear from you.
     </p>
 
-    <ul class="mt-8 flex flex-wrap gap-3">
+    <ul class="mt-6 flex flex-wrap gap-x-6 gap-y-3">
       {
         contactLinks.map((link) => (
           <li>
             <a
               href={link.href}
-              class="inline-block rounded-xl border border-line bg-surface px-5 py-2.5 text-sm font-medium transition-colors hover:border-line-strong hover:text-ink"
+              class="text-sm font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-ink"
             >
               {link.label}
             </a>
