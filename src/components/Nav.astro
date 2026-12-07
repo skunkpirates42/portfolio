@@ -1,9 +1,7 @@
 ---
 const links = [
   { href: "#work", label: "Work" },
-  { href: "#resume", label: "Resume" },
-  { href: "#side-work", label: "Side work" },
-  { href: "#about", label: "About" },
+  { href: "#resume", label: "Experience" },
   { href: "#contact", label: "Contact" },
 ];
 ---
@@ -12,17 +10,17 @@ const links = [
   <nav class="mx-auto flex max-w-5xl items-center gap-4 px-6 py-4" aria-label="Primary">
     <a
       href="/"
-      class="hidden shrink-0 text-xs tracking-[0.2em] text-faint transition-colors hover:text-ink sm:block"
+      class="shrink-0 text-sm font-semibold text-ink"
     >
-      PR — 2026
+      Peter Ramos
     </a>
-    <ul class="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto sm:justify-end">
+    <ul class="ml-auto flex items-center gap-5">
       {
         links.map((link) => (
           <li class="shrink-0">
             <a
               href={link.href}
-              class="block rounded-full px-3 py-2 text-sm text-muted transition-colors hover:bg-surface hover:text-ink"
+              class="text-sm text-muted transition-colors hover:text-ink"
             >
               {link.label}
             </a>
