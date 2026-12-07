@@ -52,7 +52,6 @@
   --faint: #7A88A2;
   --accent: #35E8D2;
   --violet: #8B75FF;
-  --available: #35E8D2;
 
   color-scheme: dark;
 }
@@ -68,7 +67,6 @@
   --color-faint: var(--faint);
   --color-accent: var(--accent);
   --color-violet: var(--violet);
-  --color-available: var(--available);
 
   --font-display: "Sora Variable", "Sora", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "IBM Plex Sans Variable", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
