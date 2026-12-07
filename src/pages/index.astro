@@ -20,7 +20,7 @@ const caseStudies = (await getCollection("case-studies")).sort(
 >
   <Hero />
   <section id="work" class="mx-auto max-w-5xl px-6 py-16">
-    <h2 class="text-[11px] uppercase tracking-[0.22em] text-faint">Case studies</h2>
+    <h2 class="text-3xl font-bold sm:text-4xl">Case studies</h2>
     {caseStudies.map((entry) => <CaseStudy entry={entry} />)}
   </section>
   <ResumeSection />
