@@ -51,7 +51,6 @@
   --muted: #93A2BC;
   --faint: #7A88A2;
   --accent: #35E8D2;
-  --violet: #8B75FF;
 
   color-scheme: dark;
 }
@@ -66,7 +65,6 @@
   --color-muted: var(--muted);
   --color-faint: var(--faint);
   --color-accent: var(--accent);
-  --color-violet: var(--violet);
 
   --font-display: "Sora Variable", "Sora", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "IBM Plex Sans Variable", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
@@ -97,25 +95,6 @@ h4 {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
   border-radius: 4px;
-}
-
-/* Ambient bloom. Fixed and non-interactive so it never intercepts a click or
-   scrolls out from under the content it lights. */
-.bloom {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(900px 620px at 12% -8%, rgba(53, 232, 210, 0.16), transparent 60%),
-    radial-gradient(760px 540px at 96% 4%, rgba(139, 117, 255, 0.20), transparent 62%),
-    radial-gradient(1000px 720px at 50% 106%, rgba(139, 117, 255, 0.10), transparent 65%);
-}
-
-/* Everything that isn't the bloom sits above it. */
-.above {
-  position: relative;
-  z-index: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
