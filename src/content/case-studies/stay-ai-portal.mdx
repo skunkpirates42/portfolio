@@ -7,22 +7,19 @@ stack: ["React", "Zustand", "Material UI", "Node", "Express", "Redis", "PostgreS
 order: 2
 ---
 
-The customer portal is where a subscriber actually lives: it is where they swap a
-product, skip a delivery, or cancel. For a subscription business it is the
-highest-leverage surface there is, because every interaction is a chance to retain or
-lose the relationship.
-
-I led the architectural design and development of the rebuild.
+The customer portal is where subscribers go to swap a product, skip a delivery or
+cancel, so for a subscription business it's the page that most directly decides whether
+a customer stays. I led the architecture and development of the rebuild.
 
 #### What the rebuild had to solve
 
-A portal is embedded in someone else's brand, so it has to be themeable per merchant
-without forking, which we handled with CSS variables. It also has to be responsive,
-because most subscribers open it on their phones. State is the hard part: subscription
-mutations are asynchronous and frequently optimistic, and a subscriber who taps skip
-needs to see it take effect immediately without the UI drifting out of sync with the
+The portal sits inside each merchant's brand, so it had to be themeable per merchant
+without forking the code. We did that with CSS variables. Most subscribers open it on
+their phones, so it had to work well on mobile. The hardest part was state: subscription
+changes are asynchronous and usually applied optimistically, so when a subscriber taps
+skip they need to see it happen right away without the UI drifting out of sync with the
 server.
 
-We used Zustand for client state, keeping the store deliberately small and colocated
-with the flows that own it, rather than one global object every component reaches into.
+We used Zustand for client state and kept each store small and next to the flow that
+used it, instead of one global object every component reached into.
 Twilio sent the SMS login codes subscribers used to sign in.

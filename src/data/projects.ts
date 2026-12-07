@@ -11,7 +11,7 @@ export const projects: Project[] = [
   {
     name: "stock-signal",
     blurb:
-      "A rule-based intraday trading signal engine. Six indicator votes drive a consensus call, a backtest replays real market bars through the identical engine and exit logic as the live path, and every signal and outcome is logged so the strategy can be judged on evidence rather than memory. Backtesting found a real but thin edge, showed that tightening conviction made it worse, and identified an orthogonal filter that clears the cost line.",
+      "A rule-based intraday trading signal engine. Six indicator votes drive a consensus call, a backtest replays real market bars through the identical engine and exit logic as the live path, and every signal and its outcome is logged. Backtesting found a real but thin edge. Requiring stronger agreement between the indicators made it worse, and adding an independent filter got it past trading costs.",
     stack: ["Python", "Alpaca", "pandas-ta", "Flask", "SQLite", "pytest"],
     href: "https://github.com/skunkpirates42/stock-signal",
   },
@@ -25,7 +25,7 @@ export const projects: Project[] = [
   {
     name: "wc-predictions",
     blurb:
-      "A World Cup prediction pool built for colleagues at Recharge and extended round by round as the tournament ran. A Vercel function pulls results from ESPN and caches completed matches in Vercel KV, so a finished game is fetched once and never again \u2014 only dates still in play get re-polled. Both failure paths degrade rather than break: with no cache it falls back to live ESPN, and if ESPN is unreachable it serves the cached finals. The leaderboard, per-player comparison and analytics charts are hand-built with no UI dependencies, and the scoring and standings logic is pure and unit tested.",
+      "A World Cup prediction pool built for colleagues at Recharge and extended round by round as the tournament ran. A Vercel function pulls results from ESPN and caches completed matches in Vercel KV, so a finished game is fetched once and only dates still in play get re-polled. If the cache is empty it falls back to live ESPN, and if ESPN is down it serves the cached results. The leaderboard, per-player comparison and analytics charts are hand-built with no UI dependencies, and the scoring and standings logic is pure and unit tested.",
     stack: ["React", "Vite", "Vercel", "Vercel KV", "ESPN API"],
     href: "https://github.com/skunkpirates42/wc-predictions",
     liveHref: "https://wc-predictions-rho.vercel.app/",
