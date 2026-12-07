@@ -12,7 +12,7 @@ import { chapters } from "../data/timeline";
     <ol class="relative mt-12 border-l border-line pl-8 sm:pl-12">
       {
         chapters.map((chapter) => (
-          <li class="relative pb-12 last:pb-0" data-chapter>
+          <li class="relative pb-12 last:pb-0">
             <span
               class="absolute -left-[calc(2rem+5px)] top-2 h-2.5 w-2.5 rounded-full border border-accent bg-ground sm:-left-[calc(3rem+5px)]"
               aria-hidden="true"
@@ -26,26 +26,3 @@ import { chapters } from "../data/timeline";
     </ol>
   </div>
 </section>
-
-<style>
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      [data-chapter] {
-        animation: chapter-in linear both;
-        animation-timeline: view();
-        animation-range: entry 10% cover 30%;
-      }
-    }
-  }
-
-  @keyframes chapter-in {
-    from {
-      opacity: 0;
-      transform: translateY(1.25rem);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-</style>
