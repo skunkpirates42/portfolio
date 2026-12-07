@@ -9,12 +9,10 @@ order: 1
 
 import ImageFrame from "../../components/ImageFrame.astro";
 
-Recharge merchants could see that revenue moved. They could not see why. Answering
-questions like which products drove churn, or how a cohort's retention compared to
-the rest of the category, meant exporting data and rebuilding it by hand in a
-spreadsheet.
-
-I built the dashboards and custom reports that replaced that spreadsheet work.
+Recharge showed merchants their revenue, but not much about what was behind it. To
+find out which products drove churn, or how a cohort's retention compared to the rest
+of their category, they had to export the data and rebuild it by hand in a spreadsheet. I built the dashboards and custom reports that
+replaced that spreadsheet work.
 
 <ImageFrame
   src="/images/case-studies/recharge-dashboard.png"
@@ -30,15 +28,14 @@ I worked on the custom reports product across two distinct architectural generat
 
 The first generation shipped canned reports: a fixed catalog where each report paired
 pre-selected metrics with pre-selected dimensions. It answered the most common questions
-quickly and proved the demand was real. Its limit was structural — every new question a
-merchant asked meant engineering built another report.
+quickly and proved people wanted them. The catch was that every new question a merchant
+asked meant engineering had to build another report.
 
-The second generation inverted that. Instead of shipping reports, we shipped the
-building blocks: merchants compose their own metrics, dimensions, groupings and
-comparison windows, and the report is a saved configuration rather than a hardcoded
-view. The interesting frontend work was in the constraint layer, since not every metric
-is valid against every dimension, and a UI that lets you build an incoherent query
-produces a support ticket instead of an answer.
+In the second generation we shipped the building blocks instead of the reports:
+merchants compose their own metrics, dimensions, groupings and comparison windows, and the report is a saved configuration rather than a hardcoded
+view. Most of the hard frontend work was in the constraints. Not every metric is valid
+against every dimension, and the UI had to stop merchants from building a query that
+couldn't return anything meaningful.
 
 <ImageFrame
   src="/images/case-studies/recharge-custom-report.png"
@@ -50,7 +47,7 @@ produces a support ticket instead of an answer.
 
 #### Working across the stack boundary
 
-None of this is a frontend-only problem. Report configurations become queries against a
+This wasn't only a frontend problem. Report configurations become queries against a
 warehouse, and the shape of what the UI allows is bounded by what the data layer can
 answer at acceptable latency. I worked closely with backend and data engineers on where
 that line sat, which is why the constraint rules live in one shared definition rather
