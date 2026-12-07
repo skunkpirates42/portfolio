@@ -1,7 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Hero from "../components/Hero.astro";
-import ImpactStrip from "../components/ImpactStrip.astro";
 import CaseStudy from "../components/CaseStudy.astro";
 import AgenticSection from "../components/AgenticSection.astro";
 import StoryTimeline from "../components/StoryTimeline.astro";
@@ -20,7 +19,6 @@ const caseStudies = (await getCollection("case-studies")).sort(
   description="Senior frontend and full-stack engineer with 7+ years building product-facing features at scale. Most recently the sole frontend developer on Recharge's merchant analytics platform."
 >
   <Hero />
-  <ImpactStrip />
   <section id="work" class="mx-auto max-w-5xl px-6 py-16">
     <h2 class="font-mono text-[11px] uppercase tracking-[0.22em] text-faint">Case studies</h2>
     {caseStudies.map((entry) => <CaseStudy entry={entry} />)}
