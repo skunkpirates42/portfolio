@@ -9,8 +9,23 @@
   --muted: #52525B;
   --faint: #71717A;
   --accent: #1D4ED8;
+  --on-accent: #FFFFFF;
 
   color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --ground: #09090B;
+  --surface: #18181B;
+  --line: #27272A;
+  --line-strong: #52525B;
+  --ink: #FAFAFA;
+  --muted: #A1A1AA;
+  --faint: #8B8B94;
+  --accent: #60A5FA;
+  --on-accent: #09090B;
+
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -22,6 +37,7 @@
   --color-muted: var(--muted);
   --color-faint: var(--faint);
   --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
 }
 
 html {
