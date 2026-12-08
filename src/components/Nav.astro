@@ -27,6 +27,43 @@ const links = [
           </li>
         ))
       }
+      <li class="shrink-0">
+        <button
+          type="button"
+          data-theme-toggle
+          class="text-sm text-muted transition-colors hover:text-ink"
+        >
+          Dark
+        </button>
+      </li>
     </ul>
   </nav>
 </header>
+
+<script>
+  import { THEME_STORAGE_KEY, isTheme, oppositeTheme, type Theme } from "../lib/theme";
+
+  const root = document.documentElement;
+  const toggle = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
+
+  function currentTheme(): Theme {
+    return isTheme(root.dataset.theme) ? root.dataset.theme : "light";
+  }
+
+  function labelToggleFor(theme: Theme) {
+    if (!toggle) return;
+    toggle.textContent = theme === "dark" ? "Light" : "Dark";
+    toggle.setAttribute("aria-label", `Switch to ${oppositeTheme(theme)} theme`);
+  }
+
+  function applyTheme(theme: Theme) {
+    root.dataset.theme = theme;
+    labelToggleFor(theme);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {}
+  }
+
+  labelToggleFor(currentTheme());
+  toggle?.addEventListener("click", () => applyTheme(oppositeTheme(currentTheme())));
+</script>
