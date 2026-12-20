@@ -8,7 +8,7 @@ const [resume, ...rest] = contactLinks;
   <img
     data-hero-artwork="night"
     class="hero-artwork hidden in-data-[theme=dark]:block"
-    src="/images/hero/summit-night.webp"
+    data-src="/images/hero/summit-night.webp"
     alt=""
     width="1902"
     height="827"
@@ -17,12 +17,23 @@ const [resume, ...rest] = contactLinks;
   <img
     data-hero-artwork="day"
     class="hero-artwork in-data-[theme=dark]:hidden"
-    src="/images/hero/summit-day.webp"
+    data-src="/images/hero/summit-day.webp"
     alt=""
     width="1902"
     height="827"
     fetchpriority="high"
   />
+  <script is:inline>
+    // Inline so only this theme's artwork is fetched; the head script has already set data-theme. Mirrors artworkForTheme in src/lib/hero-artwork.ts.
+    (() => {
+      const artwork = document.documentElement.dataset.theme === "dark" ? "night" : "day";
+      const image = document.querySelector(`[data-hero-artwork="${artwork}"]`);
+      image.src = image.dataset.src;
+    })();
+  </script>
+  <noscript>
+    <img class="hero-artwork" src="/images/hero/summit-day.webp" alt="" width="1902" height="827" />
+  </noscript>
   <canvas data-hero-canvas data-contour-mask="/images/hero/contour-mask.webp" class="hero-artwork" aria-hidden="true"></canvas>
 
   <div class="mx-auto max-w-5xl px-6 pb-14 pt-24 sm:pt-32">
