@@ -83,8 +83,8 @@ const [resume, ...rest] = contactLinks;
     object-fit: cover;
     object-position: 50% 25%;
     pointer-events: none;
-    /* the artwork is weighted right, so fading its left side keeps the hero text on plain page colour */
-    mask-image: linear-gradient(to right, transparent 44%, black 72%), linear-gradient(black 68%, transparent 99%);
+    /* the artwork is weighted right, so fading its left side keeps the hero text on plain page colour; eased stops avoid a visible edge where a linear fade starts */
+    mask-image: linear-gradient(to right, rgb(0 0 0 / 0.000) 34%, rgb(0 0 0 / 0.028) 39%, rgb(0 0 0 / 0.104) 44%, rgb(0 0 0 / 0.216) 49%, rgb(0 0 0 / 0.352) 54%, rgb(0 0 0 / 0.500) 59%, rgb(0 0 0 / 0.648) 64%, rgb(0 0 0 / 0.784) 69%, rgb(0 0 0 / 0.896) 74%, rgb(0 0 0 / 0.972) 79%, rgb(0 0 0 / 1.000) 84%), linear-gradient(black 68%, transparent 99%);
     mask-composite: intersect;
   }
 
