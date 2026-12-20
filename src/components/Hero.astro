@@ -8,7 +8,7 @@ const [resume, ...rest] = contactLinks;
   <img
     data-hero-artwork="night"
     class="hero-artwork hidden in-data-[theme=dark]:block"
-    src="/images/hero/summit-night.webp"
+    data-src="/images/hero/summit-night.webp"
     alt=""
     width="1902"
     height="827"
@@ -17,15 +17,26 @@ const [resume, ...rest] = contactLinks;
   <img
     data-hero-artwork="day"
     class="hero-artwork in-data-[theme=dark]:hidden"
-    src="/images/hero/summit-day.webp"
+    data-src="/images/hero/summit-day.webp"
     alt=""
     width="1902"
     height="827"
     fetchpriority="high"
   />
+  <script is:inline>
+    // Inline so only this theme's artwork is fetched; the head script has already set data-theme. Mirrors artworkForTheme in src/lib/hero-artwork.ts.
+    (() => {
+      const artwork = document.documentElement.dataset.theme === "dark" ? "night" : "day";
+      const image = document.querySelector(`[data-hero-artwork="${artwork}"]`);
+      image.src = image.dataset.src;
+    })();
+  </script>
+  <noscript>
+    <img class="hero-artwork" src="/images/hero/summit-day.webp" alt="" width="1902" height="827" />
+  </noscript>
   <canvas data-hero-canvas data-contour-mask="/images/hero/contour-mask.webp" class="hero-artwork" aria-hidden="true"></canvas>
 
-  <div class="mx-auto max-w-5xl px-6 pb-14 pt-24 sm:pt-32">
+  <div class="hero-copy mx-auto max-w-5xl px-6 pb-14 pt-24 sm:pt-32">
   <h1 class="text-5xl font-extrabold tracking-[-0.02em] text-balance sm:text-7xl">
     Peter Ramos
   </h1>
@@ -83,9 +94,18 @@ const [resume, ...rest] = contactLinks;
     object-fit: cover;
     object-position: 50% 25%;
     pointer-events: none;
-    /* the artwork is weighted right, so fading its left side keeps the hero text on plain page colour */
-    mask-image: linear-gradient(to right, transparent 44%, black 72%), linear-gradient(black 68%, transparent 99%);
+    /* the left side stays faint behind the hero text and reaches full strength by 65%; eased stops avoid a visible edge where a linear fade starts */
+    mask-image: linear-gradient(to right, rgb(0 0 0 / 0.350) 0%, rgb(0 0 0 / 0.368) 6%, rgb(0 0 0 / 0.418) 13%, rgb(0 0 0 / 0.490) 20%, rgb(0 0 0 / 0.579) 26%, rgb(0 0 0 / 0.675) 32%, rgb(0 0 0 / 0.771) 39%, rgb(0 0 0 / 0.860) 46%, rgb(0 0 0 / 0.932) 52%, rgb(0 0 0 / 0.982) 58%, rgb(0 0 0 / 1.000) 65%), linear-gradient(black 68%, transparent 99%);
     mask-composite: intersect;
+  }
+
+  /* a soft glow in the page colour lifts body-size text off the contour lines behind it */
+  .hero-copy p + p,
+  .hero-copy li:not(:first-child) a {
+    text-shadow:
+      0 0 4px var(--ground),
+      0 0 10px var(--ground),
+      0 0 18px var(--ground);
   }
 
   [data-hero-ready] img.hero-artwork {

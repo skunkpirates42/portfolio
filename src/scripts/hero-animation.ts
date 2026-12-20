@@ -27,6 +27,13 @@ function currentTheme(): Theme {
   return isTheme(theme) ? theme : "light";
 }
 
+// the inactive theme's artwork has no src until it is first needed, so first load fetches only one
+async function loadArtwork(image: HTMLImageElement): Promise<HTMLImageElement> {
+  if (!image.getAttribute("src") && image.dataset.src) image.src = image.dataset.src;
+  await image.decode();
+  return image;
+}
+
 async function loadImage(url: string): Promise<HTMLImageElement> {
   const image = new Image();
   image.src = url;
@@ -72,10 +79,15 @@ function uploadTexture(gl: WebGLRenderingContext, unit: number, source: TexImage
 }
 
 async function startHeroAnimation({ scene, canvas, artworks, contourMaskUrl }: HeroElements) {
+  new MutationObserver(() => loadArtwork(artworks[artworkForTheme(currentTheme()).artwork])).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme"],
+  });
   const gl = canvas.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: false });
   if (!gl) return;
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const [contourMask] = await Promise.all([loadImage(contourMaskUrl), artworks.night.decode(), artworks.day.decode()]);
+  const firstArtwork = artworks[artworkForTheme(currentTheme()).artwork];
+  const [contourMask] = await Promise.all([loadImage(contourMaskUrl), loadArtwork(firstArtwork)]);
 
   const program = compileProgram(gl);
   drawFullCanvasQuad(gl, program);
@@ -85,14 +97,17 @@ async function startHeroAnimation({ scene, canvas, artworks, contourMaskUrl }: H
   gl.uniform1i(uniform("artwork"), 0);
   gl.uniform1i(uniform("contourMask"), 1);
   gl.uniform1f(uniform("driftStrength"), BREATHING_STRENGTH);
-  gl.uniform4fv(uniform("stars"), starUniforms(artworks.night.naturalWidth, artworks.night.naturalHeight));
+  gl.uniform4fv(uniform("stars"), starUniforms(firstArtwork.naturalWidth, firstArtwork.naturalHeight));
 
   const pointer = { x: 0, y: 0, active: false };
   let elapsed = 0;
   let previous = performance.now();
 
-  function showArtworkForTheme() {
-    const { artwork, starsTwinkle } = artworkForTheme(currentTheme());
+  async function showArtworkForTheme() {
+    const theme = currentTheme();
+    const { artwork, starsTwinkle } = artworkForTheme(theme);
+    await loadArtwork(artworks[artwork]);
+    if (currentTheme() !== theme) return;
     uploadTexture(gl!, 0, artworks[artwork]);
     gl!.uniform1f(uniform("flareStrength"), starsTwinkle && !reducedMotion ? 1 : 0);
   }
@@ -103,12 +118,12 @@ async function startHeroAnimation({ scene, canvas, artworks, contourMaskUrl }: H
     canvas.width = Math.round(bounds.width * pixelRatio);
     canvas.height = Math.round(bounds.height * pixelRatio);
     gl!.viewport(0, 0, canvas.width, canvas.height);
-    const [positionX, positionY] = getComputedStyle(artworks.night).objectPosition.split(" ").map((value) => parseFloat(value) / 100);
+    const [positionX, positionY] = getComputedStyle(firstArtwork).objectPosition.split(" ").map((value) => parseFloat(value) / 100);
     const crop = coverCrop({
       boxWidth: bounds.width,
       boxHeight: bounds.height,
-      imageWidth: artworks.night.naturalWidth,
-      imageHeight: artworks.night.naturalHeight,
+      imageWidth: firstArtwork.naturalWidth,
+      imageHeight: firstArtwork.naturalHeight,
       positionX,
       positionY,
     });
@@ -131,13 +146,13 @@ async function startHeroAnimation({ scene, canvas, artworks, contourMaskUrl }: H
     requestAnimationFrame(animate);
   }
 
-  showArtworkForTheme();
+  await showArtworkForTheme();
   matchImageCrop();
   draw();
   scene.dataset.heroReady = "true";
 
-  new MutationObserver(() => {
-    showArtworkForTheme();
+  new MutationObserver(async () => {
+    await showArtworkForTheme();
     draw();
   }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   window.addEventListener("resize", () => {
