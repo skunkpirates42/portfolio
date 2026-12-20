@@ -1,4 +1,4 @@
-import { isTheme, type Theme } from "../lib/theme";
+import { isTheme, oppositeTheme, type Theme } from "../lib/theme";
 import { advanceLoop, artworkForTheme, coverCrop, loopPhase, pointerInBox, starUniforms, type Artwork } from "../lib/hero-artwork";
 import { FRAGMENT_SHADER, VERTEX_SHADER } from "../lib/hero-shader";
 
@@ -78,11 +78,35 @@ function uploadTexture(gl: WebGLRenderingContext, unit: number, source: TexImage
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
 }
 
+function artworkFor(artworks: Record<Artwork, HTMLImageElement>, theme: Theme): HTMLImageElement {
+  return artworks[artworkForTheme(theme).artwork];
+}
+
+function isDecoded(image: HTMLImageElement): boolean {
+  return Boolean(image.getAttribute("src")) && image.complete && image.naturalWidth > 0;
+}
+
+function preloadOtherThemeOnToggleIntent(artworks: Record<Artwork, HTMLImageElement>) {
+  const toggle = document.querySelector("[data-theme-toggle]");
+  const preload = () => loadArtwork(artworkFor(artworks, oppositeTheme(currentTheme())));
+  toggle?.addEventListener("pointerenter", preload);
+  toggle?.addEventListener("focus", preload);
+}
+
 async function startHeroAnimation({ scene, canvas, artworks, contourMaskUrl }: HeroElements) {
-  new MutationObserver(() => loadArtwork(artworks[artworkForTheme(currentTheme()).artwork])).observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["data-theme"],
-  });
+  let swapArtwork = async () => {
+    await loadArtwork(artworkFor(artworks, currentTheme()));
+  };
+  let latestSwap = 0;
+  // a theme whose artwork is still downloading shows no artwork, rather than the other theme's under the new colours
+  new MutationObserver(async () => {
+    const swap = ++latestSwap;
+    if (!isDecoded(artworkFor(artworks, currentTheme()))) scene.dataset.heroArtworkLoading = "true";
+    await swapArtwork();
+    if (swap === latestSwap) delete scene.dataset.heroArtworkLoading;
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  preloadOtherThemeOnToggleIntent(artworks);
+
   const gl = canvas.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: false });
   if (!gl) return;
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -151,10 +175,10 @@ async function startHeroAnimation({ scene, canvas, artworks, contourMaskUrl }: H
   draw();
   scene.dataset.heroReady = "true";
 
-  new MutationObserver(async () => {
+  swapArtwork = async () => {
     await showArtworkForTheme();
     draw();
-  }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  };
   window.addEventListener("resize", () => {
     matchImageCrop();
     draw();
