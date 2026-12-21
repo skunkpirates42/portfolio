@@ -5,6 +5,8 @@ const [resume, ...rest] = contactLinks;
 ---
 
 <section data-hero class="hero relative isolate overflow-hidden">
+  <div class="hero-artwork hero-preview hero-preview-night hidden in-data-[theme=dark]:block" aria-hidden="true"></div>
+  <div class="hero-artwork hero-preview hero-preview-day in-data-[theme=dark]:hidden" aria-hidden="true"></div>
   <img
     data-hero-artwork="night"
     class="hero-artwork hidden in-data-[theme=dark]:block"
@@ -108,6 +110,28 @@ const [resume, ...rest] = contactLinks;
       0 0 18px var(--ground);
   }
 
+  /* a 69x30 copy of each artwork, inline so it paints with the page while the full image downloads */
+  .hero-preview {
+    background-size: cover;
+    background-position: 50% 25%;
+    filter: blur(14px);
+    transform: scale(1.06);
+  }
+
+  .hero-preview-day {
+    background-image: url(data:image/webp;base64,UklGRkICAABXRUJQVlA4IDYCAABwDQCdASpFAB4APm0ukUckIiGhLNQMAIANiWwAg2YknvV53b/fc15X+s3v0c7N1gHPjeyR+4Po8xUdrX4NVS9+vJi4dzCthMrAq7Nzt8K6pzfw5SaUctevYroRa51VFKB9m8Vkw+oukzFd/FOKDMaPrkukAAD+36X3BjV0UgBkFXturyY0mcojWeK2iiY3Nt//+IDG7oFhnAP//xcanMcEAhoHFoWerKdX6EcS4H/szHJK9238+CPoAmTczPfDpIleh1KGvqbmFCEXqwUa54+fw70HSE1covECTkn8y/pn/zWuIV+r/Y3nIu7FUnQ+1VJJltrmf21/34b5y7/7WE0ydetr/UszqIphJhu1ceZGTOZTUraJBXf8wIouDboKX5Hj0Ku757yE+zCWHKm9INKfdh7yC/v78SSVvAqOxT8NBX7CUmixN5w8ad78Zf/kXiDZRH0b+CNE8BmflbeLZ24Bjb95GFnN16f0tDZvfotbZ8BGXf2H+uL6IZAlmRuxsyDocDTAoM1BHj1HS/sDCKQheSoIKhB/wefjIjGsAekPb94xjuRHBFCBEvh752o1IlQuZ6PHZ05oCN9XR4maNwyOJ5gc3U/f8P32i5tI/GBRiW3UNUTrzImrabgbdq6CmJB/Izj2nR+0ICjHTzZ+6hXwYbl8hZzwbwxKk3FApm19ZpHlY8XqD0frh0oAhoDkw7wOMGdW9derXrTx+OsEZax06xNV4/JA+qN6LadI+FsnoWxuxJIAAA==);
+  }
+
+  .hero-preview-night {
+    background-image: url(data:image/webp;base64,UklGRgoCAABXRUJQVlA4IP4BAADwCgCdASpFAB4APm0ukkckIiGhLNQMAIANiWwAvYuhg9gV//trnxSfXq0wDeWl+CttvaHopRQjR85kuGB/GY9mBUPr63Bvyf2d3Z0nzCljJRcvA3c51wNg9yPuG5uDkIAA/v2EGJJhdfPwAS70PL+Hsl9CnTxvLmRq0z4SaWctBEGq1T7urhlVudMCuevm0+w9irH/idSI/L8BJsAU+l4vFeH2au7//S1Znv26hNPzLGGxwTPI9NH8db6tMG/NxD8kfqCwL0BBdW8HOaXfAaH7ofxIcZqB8oRAGO5zXd16C872P5mZuQrpP1AzZ8XF1pDV2z38z/8Py+eLM/Z8YFLRdonfbfq57i+JmM3Cbrt+n/T78ez7LC7IRHwtZmu0rIfMtq7ueZOPYkuCCyT2/KFmKDQaAT246oMkpAikdiayVaZjhM67+jKKKIkiuIzUAahp6t/OjFNd+PH9ZayVOwbkTf7eqjVg40fp1O/PvsrVF4AXGVyHFaYeEqarl1lqZSaQGSkwE5rZ66iC8r/nHuZjaZxZ5ETAkbj5my5IB//bx+0vcC6CTKvE5N8Gf2NXweN5dQ/VfhW+0t7S59VuATwmwd+rnviH6/oA3/0b8V5lKt956HF03x18dksRUyRn0LBKdJA5RX6328wJEEPDxywGuseuRaxFJNLBd68AAAA=);
+  }
+
+  /* once the sharp artwork has faded in over it, the blurred layer is dropped rather than composited under the animation */
+  .hero[data-hero-artwork-shown]:not([data-hero-artwork-loading]) .hero-preview {
+    visibility: hidden;
+    transition: visibility 0s linear 0.4s;
+  }
+
   :is(img[data-hero-artwork], canvas).hero-artwork {
     transition: opacity 0.4s ease-out;
   }
@@ -120,7 +144,7 @@ const [resume, ...rest] = contactLinks;
     visibility: hidden;
   }
 
-  [data-hero-artwork-loading] .hero-artwork {
+  [data-hero-artwork-loading] :is(img, canvas).hero-artwork {
     visibility: hidden;
   }
 
@@ -135,6 +159,7 @@ const [resume, ...rest] = contactLinks;
       bottom: 0;
       height: max(338px, 52vw);
       object-position: 87% bottom;
+      background-position: 87% bottom;
       mask-image: linear-gradient(transparent, black 23%, black 79%, transparent);
       mask-composite: add;
     }
