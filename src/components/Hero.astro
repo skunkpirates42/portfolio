@@ -4,13 +4,15 @@ import { contactLinks } from "../data/links";
 const [resume, ...rest] = contactLinks;
 ---
 
+<div data-hero-track>
 <section data-hero class="hero relative isolate overflow-hidden">
   <div class="hero-artwork hero-preview hero-preview-night hidden in-data-[theme=dark]:block" aria-hidden="true"></div>
   <div class="hero-artwork hero-preview hero-preview-day in-data-[theme=dark]:hidden" aria-hidden="true"></div>
   <img
     data-hero-artwork="night"
     class="hero-artwork hidden in-data-[theme=dark]:block"
-    data-src="/images/hero/summit-night.webp"
+    data-src="/images/hero/summit-night-moon.webp"
+    data-orbit="/images/hero/summit-night-orbit.webp"
     alt=""
     width="1902"
     height="827"
@@ -20,6 +22,7 @@ const [resume, ...rest] = contactLinks;
     data-hero-artwork="day"
     class="hero-artwork in-data-[theme=dark]:hidden"
     data-src="/images/hero/summit-day.webp"
+    data-orbit="/images/hero/summit-day-orbit.webp"
     alt=""
     width="1902"
     height="827"
@@ -30,13 +33,24 @@ const [resume, ...rest] = contactLinks;
     (() => {
       const artwork = document.documentElement.dataset.theme === "dark" ? "night" : "day";
       const image = document.querySelector(`[data-hero-artwork="${artwork}"]`);
-      image.src = image.dataset.src;
+      const animate = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (animate && new URLSearchParams(location.search).get("pin") !== "0") {
+        document.querySelector("[data-hero-track]").dataset.pinned = "";
+      }
+      image.src = animate ? image.dataset.orbit : image.dataset.src;
+      if (animate && artwork === "night") {
+        const preload = document.createElement("link");
+        preload.rel = "preload";
+        preload.as = "image";
+        preload.href = "/images/hero/moon-disc-optimized.webp";
+        document.head.append(preload);
+      }
     })();
   </script>
   <noscript>
     <img class="hero-artwork" src="/images/hero/summit-day.webp" alt="" width="1902" height="827" />
   </noscript>
-  <canvas data-hero-canvas data-contour-mask="/images/hero/contour-mask.webp" class="hero-artwork" aria-hidden="true"></canvas>
+  <canvas data-hero-canvas data-contour-mask="/images/hero/contour-mask-optimized.webp" class="hero-artwork" aria-hidden="true"></canvas>
 
   <div class="hero-copy mx-auto max-w-5xl px-6 pb-14 pt-24 sm:pt-32">
   <h1 class="text-5xl font-extrabold tracking-[-0.02em] text-balance sm:text-7xl">
@@ -77,12 +91,30 @@ const [resume, ...rest] = contactLinks;
   </ul>
   </div>
 </section>
+</div>
 
 <script>
   import "../scripts/hero-animation";
 </script>
 
 <style>
+  @media (prefers-reduced-motion: no-preference) {
+    :global(body:has([data-hero-track][data-pinned])) {
+      overflow-x: clip;
+    }
+
+    [data-pinned]:not(:has([data-hero-static]))::after {
+      content: "";
+      display: block;
+      height: clamp(240px, 55svh, 520px);
+    }
+
+    [data-pinned] .hero:not([data-hero-static]) {
+      position: sticky;
+      top: var(--hero-pin-top, 0px);
+    }
+  }
+
   .hero {
     min-height: 40rem;
   }
@@ -123,7 +155,7 @@ const [resume, ...rest] = contactLinks;
   }
 
   .hero-preview-night {
-    background-image: url(data:image/webp;base64,UklGRgoCAABXRUJQVlA4IP4BAADwCgCdASpFAB4APm0ukkckIiGhLNQMAIANiWwAvYuhg9gV//trnxSfXq0wDeWl+CttvaHopRQjR85kuGB/GY9mBUPr63Bvyf2d3Z0nzCljJRcvA3c51wNg9yPuG5uDkIAA/v2EGJJhdfPwAS70PL+Hsl9CnTxvLmRq0z4SaWctBEGq1T7urhlVudMCuevm0+w9irH/idSI/L8BJsAU+l4vFeH2au7//S1Znv26hNPzLGGxwTPI9NH8db6tMG/NxD8kfqCwL0BBdW8HOaXfAaH7ofxIcZqB8oRAGO5zXd16C872P5mZuQrpP1AzZ8XF1pDV2z38z/8Py+eLM/Z8YFLRdonfbfq57i+JmM3Cbrt+n/T78ez7LC7IRHwtZmu0rIfMtq7ueZOPYkuCCyT2/KFmKDQaAT246oMkpAikdiayVaZjhM67+jKKKIkiuIzUAahp6t/OjFNd+PH9ZayVOwbkTf7eqjVg40fp1O/PvsrVF4AXGVyHFaYeEqarl1lqZSaQGSkwE5rZ66iC8r/nHuZjaZxZ5ETAkbj5my5IB//bx+0vcC6CTKvE5N8Gf2NXweN5dQ/VfhW+0t7S59VuATwmwd+rnviH6/oA3/0b8V5lKt956HF03x18dksRUyRn0LBKdJA5RX6328wJEEPDxywGuseuRaxFJNLBd68AAAA=);
+    background-image: url(data:image/webp;base64,UklGRmYBAABXRUJQVlA4IFoBAADQCACdASpFAB4APqFEnEkmJCMhLNgOqMAUCWMAyFQNgbm+U6qkWbs7L08gV5nkwCZ6auniC+d/nL7i/63uCuTIzDx6PpW5uCE77oQqp7IAAP76mg8ntSHpFgwP/XjJPvEHuuUbC4ndqbyaP7zPspp7JuItd3Y8hrR+c1akXFA0qQeNipiWIZ07D/3o7lFkKhWKtUDEKgELGWyq+XEk8Nt4bvQHx1SUzx1vJLJy7uir98AAQSgPJh4n/949+zQ+mvG5TFZFOV+0BpT+PDxzrjWEtgmN3TjgiQimd4TWBFAQWgxwV5FZDBet9Py3+B/fwk6VdOR00vS/WJPFe4MoP822vfMNUp95IaKAFMQBqTkCtPAQY3NSoxdqyLcOfhee9Zd4C55ad/ZTkspIAjr5c+TU60t+ijoO00v8l21eAJApVW+Shxv7ohSam3VpJhx0CPKXgCdypGWLwAAA);
   }
 
   /* once the sharp artwork has faded in over it, the blurred layer is dropped rather than composited under the animation */
@@ -140,7 +172,8 @@ const [resume, ...rest] = contactLinks;
     opacity: 0;
   }
 
-  [data-hero-ready] img.hero-artwork {
+  [data-hero-ready] img.hero-artwork,
+  [data-hero-static] canvas.hero-artwork {
     visibility: hidden;
   }
 
@@ -148,18 +181,28 @@ const [resume, ...rest] = contactLinks;
     visibility: hidden;
   }
 
-  @media (max-width: 639px) {
+  @media (min-width: 900px) {
+    .hero-copy p {
+      max-width: min(33rem, 51vw);
+    }
+  }
+
+  @media (max-width: 899px) {
     .hero {
       min-height: 0;
       padding-bottom: max(300px, 46vw);
+    }
+
+    .hero-copy ul {
+      column-gap: clamp(0.65rem, 4vw, 1.5rem);
     }
 
     .hero-artwork {
       top: auto;
       bottom: 0;
       height: max(338px, 52vw);
-      object-position: 87% bottom;
-      background-position: 87% bottom;
+      object-position: 71% 100%;
+      background-position: 71% 100%;
       mask-image: linear-gradient(transparent, black 23%, black 79%, transparent);
       mask-composite: add;
     }

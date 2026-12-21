@@ -1,7 +1,9 @@
 import { isTheme, oppositeTheme, type Theme } from "../lib/theme";
 import { advanceLoop, artworkForTheme, coverCrop, loopPhase, pointerInBox, starUniforms, type Artwork } from "../lib/hero-artwork";
 import { FRAGMENT_SHADER, VERTEX_SHADER } from "../lib/hero-shader";
+import { skylineTexture } from "../lib/hero-skyline";
 
+const CLOUD_LOOP_SECONDS = 48;
 const BREATHING_STRENGTH = 0.6;
 const LARGEST_PIXEL_RATIO = 1.5;
 
@@ -25,13 +27,6 @@ function findHeroElements(): HeroElements | null {
 function currentTheme(): Theme {
   const theme = document.documentElement.dataset.theme;
   return isTheme(theme) ? theme : "light";
-}
-
-// the inactive theme's artwork has no src until it is first needed, so first load fetches only one
-async function loadArtwork(image: HTMLImageElement): Promise<HTMLImageElement> {
-  if (!image.getAttribute("src") && image.dataset.src) image.src = image.dataset.src;
-  await image.decode();
-  return image;
 }
 
 async function loadImage(url: string): Promise<HTMLImageElement> {
@@ -76,128 +71,243 @@ function uploadTexture(gl: WebGLRenderingContext, unit: number, source: TexImage
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+  return texture;
 }
 
-function artworkFor(artworks: Record<Artwork, HTMLImageElement>, theme: Theme): HTMLImageElement {
-  return artworks[artworkForTheme(theme).artwork];
-}
-
-function isDecoded(image: HTMLImageElement): boolean {
-  return Boolean(image.getAttribute("src")) && image.complete && image.naturalWidth > 0;
-}
-
-function preloadOtherThemeOnToggleIntent(artworks: Record<Artwork, HTMLImageElement>) {
-  const toggle = document.querySelector("[data-theme-toggle]");
-  const preload = () => loadArtwork(artworkFor(artworks, oppositeTheme(currentTheme())));
-  toggle?.addEventListener("pointerenter", preload);
-  toggle?.addEventListener("focus", preload);
-}
-
-async function startHeroAnimation({ scene, canvas, artworks, contourMaskUrl }: HeroElements) {
-  let swapArtwork = async () => {
-    await loadArtwork(artworkFor(artworks, currentTheme()));
-  };
-  let latestSwap = 0;
-  // a theme whose artwork is still downloading shows no artwork, rather than the other theme's under the new colours
-  new MutationObserver(async () => {
-    const swap = ++latestSwap;
-    if (!isDecoded(artworkFor(artworks, currentTheme()))) scene.dataset.heroArtworkLoading = "true";
-    await swapArtwork();
-    if (swap === latestSwap) delete scene.dataset.heroArtworkLoading;
-  }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  preloadOtherThemeOnToggleIntent(artworks);
-
-  // the artwork fades in whole once decoded, rather than painting top-down as it downloads
-  const firstArtwork = artworks[artworkForTheme(currentTheme()).artwork];
-  await loadArtwork(firstArtwork);
-  scene.dataset.heroArtworkShown = "true";
-
-  const gl = canvas.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: false });
-  if (!gl) return;
-  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // the mask only drives the animation, so it waits rather than share a slow connection with the visible artwork
-  const contourMask = await loadImage(contourMaskUrl);
-
+function createRenderer(canvas: HTMLCanvasElement) {
+  const context = canvas.getContext("webgl", { alpha: false, antialias: false });
+  if (!context) throw new Error("WebGL unavailable");
+  const gl = context;
   const program = compileProgram(gl);
   drawFullCanvasQuad(gl, program);
   const uniform = (name: string) => gl.getUniformLocation(program, name);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-  uploadTexture(gl, 1, contourMask);
-  gl.uniform1i(uniform("artwork"), 0);
-  gl.uniform1i(uniform("contourMask"), 1);
-  gl.uniform1f(uniform("driftStrength"), BREATHING_STRENGTH);
-  gl.uniform4fv(uniform("stars"), starUniforms(firstArtwork.naturalWidth, firstArtwork.naturalHeight));
-
+  const width = 1902;
+  const height = 827;
+  gl.uniform2f(uniform("artworkSize"), width, height);
+  gl.uniform4fv(uniform("stars"), starUniforms(width, height));
+  for (const [unit, name] of ["artwork", "contourMask", "lunarSurface", "skyline"].entries()) {
+    gl.uniform1i(uniform(name), unit);
+  }
+  const empty = new ImageData(1, 1);
+  uploadTexture(gl, 1, empty);
+  uploadTexture(gl, 2, empty);
+  const backgrounds = new Map<Artwork, WebGLTexture>();
+  const skylines = new Map<Artwork, WebGLTexture>();
   const pointer = { x: 0, y: 0, active: false };
+  let scrollProgress = 0;
   let elapsed = 0;
+  let cloudSeconds = 0;
   let previous = performance.now();
+  let visible = true;
+  let motionReady = false;
+  let active = false;
+  let frame = 0;
 
-  async function showArtworkForTheme() {
-    const theme = currentTheme();
-    const { artwork, starsTwinkle } = artworkForTheme(theme);
-    await loadArtwork(artworks[artwork]);
-    if (currentTheme() !== theme) return;
-    uploadTexture(gl!, 0, artworks[artwork]);
-    gl!.uniform1f(uniform("flareStrength"), starsTwinkle && !reducedMotion ? 1 : 0);
+  const track = canvas.closest<HTMLElement>("[data-hero-track][data-pinned]");
+  const hero = canvas.closest<HTMLElement>("[data-hero]")!;
+  const navigation = document.querySelector("body > header");
+
+  function positionPinnedHero() {
+    if (!track) return;
+    const navigationHeight = navigation?.getBoundingClientRect().height ?? 0;
+    const top = Math.min(navigationHeight, innerHeight - hero.offsetHeight);
+    track.style.setProperty("--hero-pin-top", top + "px");
   }
 
   function matchImageCrop() {
+    positionPinnedHero();
     const bounds = canvas.getBoundingClientRect();
     const pixelRatio = Math.min(devicePixelRatio, LARGEST_PIXEL_RATIO);
     canvas.width = Math.round(bounds.width * pixelRatio);
     canvas.height = Math.round(bounds.height * pixelRatio);
-    gl!.viewport(0, 0, canvas.width, canvas.height);
-    const [positionX, positionY] = getComputedStyle(firstArtwork).objectPosition.split(" ").map((value) => parseFloat(value) / 100);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    const [positionX, positionY] = getComputedStyle(canvas).objectPosition.split(" ").map((value) => parseFloat(value) / 100);
     const crop = coverCrop({
       boxWidth: bounds.width,
       boxHeight: bounds.height,
-      imageWidth: firstArtwork.naturalWidth,
-      imageHeight: firstArtwork.naturalHeight,
+      imageWidth: width,
+      imageHeight: height,
       positionX,
       positionY,
     });
-    gl!.uniform2f(uniform("coverScale"), ...crop.scale);
-    gl!.uniform2f(uniform("coverOffset"), ...crop.offset);
-    gl!.uniform2f(uniform("size"), bounds.width, bounds.height);
+    const visibleWidth = crop.scale[0];
+    const center = Math.min(0.81, Math.max(0.5, 0.5 + (visibleWidth - 0.2) * 0.55));
+    crop.offset[0] = Math.max((1 - visibleWidth) / 2, 0.74 - visibleWidth * center);
+    gl.uniform2f(uniform("coverScale"), ...crop.scale);
+    gl.uniform2f(uniform("coverOffset"), ...crop.offset);
+    gl.uniform2f(uniform("size"), bounds.width, bounds.height);
   }
 
   function draw() {
-    gl!.uniform1f(uniform("phase"), loopPhase(elapsed));
-    gl!.uniform2f(uniform("pointer"), pointer.x, pointer.y);
-    gl!.uniform1f(uniform("pointerActive"), pointer.active ? 1 : 0);
-    gl!.drawArrays(gl!.TRIANGLES, 0, 6);
+    gl.uniform1f(uniform("phase"), loopPhase(elapsed));
+    gl.uniform1f(uniform("cloudPhase"), cloudSeconds * 2 * Math.PI / CLOUD_LOOP_SECONDS);
+    gl.uniform2f(uniform("pointer"), pointer.x, pointer.y);
+    gl.uniform1f(uniform("pointerActive"), pointer.active ? 1 : 0);
+    gl.uniform1f(uniform("setting"), scrollProgress);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+  }
+
+  function updateScrollLighting() {
+    if (track) {
+      const travel = track.offsetHeight - hero.offsetHeight;
+      if (travel > 0) {
+        const distance = hero.getBoundingClientRect().top - track.getBoundingClientRect().top;
+        scrollProgress = Math.max(0, Math.min(1, distance / travel));
+        return;
+      }
+    }
+    const bounds = canvas.getBoundingClientRect();
+    const artworkTop = bounds.top + window.scrollY;
+    const start = Math.max(0, artworkTop + bounds.height * 0.65 - innerHeight);
+    const end = artworkTop + bounds.height * 0.35;
+    scrollProgress = Math.max(0, Math.min(1, (window.scrollY - start) / Math.max(1, end - start)));
   }
 
   function animate(now: number) {
-    elapsed = advanceLoop(elapsed, (now - previous) / 1000);
+    if (!active || !visible || !motionReady) return;
+    const seconds = (now - previous) / 1000;
+    elapsed = advanceLoop(elapsed, seconds);
+    cloudSeconds = (cloudSeconds + Math.min(seconds, 0.05)) % CLOUD_LOOP_SECONDS;
     previous = now;
     draw();
-    requestAnimationFrame(animate);
+    frame = requestAnimationFrame(animate);
   }
 
-  await showArtworkForTheme();
-  matchImageCrop();
-  draw();
-  scene.dataset.heroReady = "true";
 
-  swapArtwork = async () => {
-    await showArtworkForTheme();
-    draw();
-  };
-  window.addEventListener("resize", () => {
+  function resumeAnimation() {
+    cancelAnimationFrame(frame);
+    previous = performance.now();
+    if (active && visible && motionReady) frame = requestAnimationFrame(animate);
+  }
+
+  function show(theme: Theme, image: HTMLImageElement, moon?: HTMLImageElement) {
+    const { artwork, starsTwinkle } = artworkForTheme(theme);
+    if (!backgrounds.has(artwork)) {
+      backgrounds.set(artwork, uploadTexture(gl, 0, image)!);
+      skylines.set(artwork, uploadTexture(gl, 3, skylineTexture(artwork))!);
+      if (moon) uploadTexture(gl, 2, moon);
+    }
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, backgrounds.get(artwork)!);
+    gl.activeTexture(gl.TEXTURE3);
+    gl.bindTexture(gl.TEXTURE_2D, skylines.get(artwork)!);
+    gl.uniform1f(uniform("flareStrength"), starsTwinkle ? 1 : 0);
+    gl.uniform1i(uniform("daylight"), artwork === "day" ? 1 : 0);
+    active = true;
     matchImageCrop();
+    updateScrollLighting();
+    draw();
+    resumeAnimation();
+  }
+
+  function startMotion(scene: HTMLElement, mask: HTMLImageElement) {
+    uploadTexture(gl, 1, mask);
+    gl.uniform1f(uniform("driftStrength"), BREATHING_STRENGTH);
+    motionReady = true;
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) updateScrollLighting();
+      resumeAnimation();
+    }).observe(canvas);
+    scene.addEventListener("pointermove", (event) => {
+      Object.assign(pointer, pointerInBox(event.clientX, event.clientY, canvas.getBoundingClientRect()), { active: true });
+    });
+    scene.addEventListener("pointerleave", () => { pointer.active = false; });
+    resumeAnimation();
+  }
+
+  if (track) {
+    const observer = new ResizeObserver(() => {
+      if (!active) return;
+      matchImageCrop();
+      updateScrollLighting();
+      draw();
+    });
+    observer.observe(hero);
+    if (navigation) observer.observe(navigation);
+  }
+
+  window.addEventListener("resize", () => {
+    if (!active) return;
+    matchImageCrop();
+    updateScrollLighting();
     draw();
   });
-  if (reducedMotion) return;
+  window.addEventListener("scroll", () => {
+    if (!active || !visible) return;
+    updateScrollLighting();
+    if (!motionReady) draw();
+  }, { passive: true });
+  function pause() {
+    active = false;
+    cancelAnimationFrame(frame);
+  }
+  return { show, startMotion, pause };
+}
 
-  scene.addEventListener("pointermove", (event) => {
-    Object.assign(pointer, pointerInBox(event.clientX, event.clientY, canvas.getBoundingClientRect()), { active: true });
-  });
-  scene.addEventListener("pointerleave", () => {
-    pointer.active = false;
-  });
-  previous = performance.now();
-  requestAnimationFrame(animate);
+function startHeroAnimation({ scene, canvas, artworks, contourMaskUrl }: HeroElements) {
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const toggle = document.querySelector("[data-theme-toggle]");
+  let renderer: ReturnType<typeof createRenderer> | undefined;
+  let moon: Promise<HTMLImageElement> | undefined;
+  let failed = false;
+  let requested = 0;
+  let maskRequested = false;
+
+  async function prepare(theme: Theme, animate: boolean) {
+    const artwork = artworkForTheme(theme).artwork;
+    const image = artworks[artwork];
+    const source = animate ? image.dataset.orbit! : image.dataset.src!;
+    if (image.getAttribute("src") !== source) image.src = source;
+    const needsMoon = animate && artwork === "night";
+    if (needsMoon) moon ??= loadImage("/images/hero/moon-disc-optimized.webp");
+    const [, lunarSurface] = await Promise.all([image.decode(), needsMoon ? moon : undefined]);
+    return { image, lunarSurface };
+  }
+
+  function loadMotionMask() {
+    if (maskRequested) return;
+    maskRequested = true;
+    loadImage(contourMaskUrl).then(mask => renderer?.startMotion(scene, mask)).catch(() => {
+      maskRequested = false;
+    });
+  }
+
+  async function displayTheme() {
+    const request = ++requested;
+    const theme = currentTheme();
+    const animate = !failed && !reducedMotion.matches;
+    scene.dataset.heroArtworkLoading = "true";
+    try {
+      if (animate) renderer ??= createRenderer(canvas);
+      const { image, lunarSurface } = await prepare(theme, animate);
+      if (request !== requested) return;
+      if (animate && renderer) {
+        renderer.show(theme, image, lunarSurface);
+        scene.dataset.heroReady = "true";
+        delete scene.dataset.heroStatic;
+        requestAnimationFrame(() => requestAnimationFrame(loadMotionMask));
+      } else {
+        renderer?.pause();
+        delete scene.dataset.heroReady;
+        scene.dataset.heroStatic = "true";
+      }
+      scene.dataset.heroArtworkShown = "true";
+      delete scene.dataset.heroArtworkLoading;
+    } catch {
+      if (request !== requested || !animate) return;
+      failed = true;
+      void displayTheme();
+    }
+  }
+
+  const preload = () => prepare(oppositeTheme(currentTheme()), !failed && !reducedMotion.matches).catch(() => {});
+  toggle?.addEventListener("pointerenter", preload);
+  toggle?.addEventListener("focus", preload);
+  reducedMotion.addEventListener("change", displayTheme);
+  new MutationObserver(displayTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  void displayTheme();
 }
 
 const heroElements = findHeroElements();
