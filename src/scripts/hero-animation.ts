@@ -107,11 +107,16 @@ async function startHeroAnimation({ scene, canvas, artworks, contourMaskUrl }: H
   }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   preloadOtherThemeOnToggleIntent(artworks);
 
+  // the artwork fades in whole once decoded, rather than painting top-down as it downloads
+  const firstArtwork = artworks[artworkForTheme(currentTheme()).artwork];
+  await loadArtwork(firstArtwork);
+  scene.dataset.heroArtworkShown = "true";
+
   const gl = canvas.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: false });
   if (!gl) return;
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const firstArtwork = artworks[artworkForTheme(currentTheme()).artwork];
-  const [contourMask] = await Promise.all([loadImage(contourMaskUrl), loadArtwork(firstArtwork)]);
+  // the mask only drives the animation, so it waits rather than share a slow connection with the visible artwork
+  const contourMask = await loadImage(contourMaskUrl);
 
   const program = compileProgram(gl);
   drawFullCanvasQuad(gl, program);
