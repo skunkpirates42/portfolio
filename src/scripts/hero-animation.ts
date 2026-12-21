@@ -111,7 +111,9 @@ async function startHeroAnimation({ scene, canvas, artworks, contourMaskUrl }: H
   if (!gl) return;
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const firstArtwork = artworks[artworkForTheme(currentTheme()).artwork];
-  const [contourMask] = await Promise.all([loadImage(contourMaskUrl), loadArtwork(firstArtwork)]);
+  await loadArtwork(firstArtwork);
+  // the mask only drives the animation, so it waits rather than share a slow connection with the visible artwork
+  const contourMask = await loadImage(contourMaskUrl);
 
   const program = compileProgram(gl);
   drawFullCanvasQuad(gl, program);
