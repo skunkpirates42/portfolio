@@ -108,6 +108,14 @@ const [resume, ...rest] = contactLinks;
       0 0 18px var(--ground);
   }
 
+  :is(img[data-hero-artwork], canvas).hero-artwork {
+    transition: opacity 0.4s ease-out;
+  }
+
+  .hero:not([data-hero-artwork-shown]) :is(img[data-hero-artwork], canvas).hero-artwork {
+    opacity: 0;
+  }
+
   [data-hero-ready] img.hero-artwork {
     visibility: hidden;
   }
