@@ -26,6 +26,7 @@ uniform sampler2D lunarSurface;
 uniform sampler2D skyline;
 uniform sampler2D pines;
 uniform sampler2D leftBank;
+uniform float leftBankOpacity;
 uniform bool copyOverArtwork;
 uniform vec2 artworkSize;
 uniform bool daylight;
@@ -301,7 +302,7 @@ vec4 leftBankAt(float x, float belowShore) {
   vec3 foliage = daylight ? mix(trees.rgb, vec3(0.04, 0.12, 0.18) * trees.a + light * 0.8, 0.45)
                           : vec3(0.004, 0.023, 0.045) * trees.a + light * vec3(0.23, 0.45, 0.62);
   foliage *= 1.0 - setting * 0.51;
-  return vec4(foliage, trees.a);
+  return vec4(foliage, trees.a) * leftBankOpacity;
 }
 
 vec3 leftForest(vec3 scene, float x, float depth, float wave) {
