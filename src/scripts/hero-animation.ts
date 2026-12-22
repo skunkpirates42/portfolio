@@ -86,12 +86,16 @@ function createRenderer(canvas: HTMLCanvasElement) {
   const height = 827;
   gl.uniform2f(uniform("artworkSize"), width, height);
   gl.uniform4fv(uniform("stars"), starUniforms(width, height));
-  for (const [unit, name] of ["artwork", "contourMask", "lunarSurface", "skyline"].entries()) {
+  for (const [unit, name] of ["artwork", "contourMask", "lunarSurface", "skyline", "pines"].entries()) {
     gl.uniform1i(uniform(name), unit);
   }
   const empty = new ImageData(1, 1);
   uploadTexture(gl, 1, empty);
   uploadTexture(gl, 2, empty);
+  uploadTexture(gl, 4, empty);
+  loadImage("/images/hero/pines.webp").then(image => {
+    uploadTexture(gl, 4, image);
+  }).catch(() => {});
   const backgrounds = new Map<Artwork, WebGLTexture>();
   const skylines = new Map<Artwork, WebGLTexture>();
   const pointer = { x: 0, y: 0, active: false };
@@ -134,6 +138,7 @@ function createRenderer(canvas: HTMLCanvasElement) {
     const visibleWidth = crop.scale[0];
     const center = Math.min(0.81, Math.max(0.5, 0.5 + (visibleWidth - 0.2) * 0.55));
     crop.offset[0] = Math.max((1 - visibleWidth) / 2, 0.74 - visibleWidth * center);
+    gl.uniform1i(uniform("copyOverArtwork"), bounds.width >= 900 ? 1 : 0);
     gl.uniform2f(uniform("coverScale"), ...crop.scale);
     gl.uniform2f(uniform("coverOffset"), ...crop.offset);
     gl.uniform2f(uniform("size"), bounds.width, bounds.height);
