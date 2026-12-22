@@ -1,5 +1,6 @@
 ---
 import { contactLinks } from "../data/links";
+import { twinklingStars } from "../data/twinkling-stars";
 
 const [resume, ...rest] = contactLinks;
 ---
@@ -10,6 +11,14 @@ const [resume, ...rest] = contactLinks;
     <div class="sky-golden"></div>
     <div class="sky-dusk"></div>
     <div class="sky-lit-clouds"></div>
+    {
+      twinklingStars.map(({ left, top, size, rest, peak, seconds, delay }) => (
+        <i
+          class="twinkling-star"
+          style={`left:${left}%;top:${top}%;width:${size}px;height:${size}px;--rest:${rest};--peak:${peak};animation-duration:${seconds}s;animation-delay:-${delay}s`}
+        />
+      ))
+    }
   </div>
   <div class="hero-background" aria-hidden="true">
     <div class="hero-artwork hero-preview hero-preview-night hidden in-data-[theme=dark]:block" aria-hidden="true"></div>
@@ -181,8 +190,34 @@ const [resume, ...rest] = contactLinks;
     visibility: hidden;
   }
 
-  .hero-sky {
+  .hero-sky,
+  .twinkling-star {
     display: none;
+  }
+
+  .twinkling-star {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(#fff 25%, #cfe4ff88 45%, transparent 70%);
+    opacity: var(--rest);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .twinkling-star {
+      animation: twinkle ease-in-out infinite;
+    }
+  }
+
+  @keyframes twinkle {
+    0%, 46%, 100% { opacity: var(--rest); }
+    58% { opacity: calc(var(--rest) * 0.55); }
+    67% { opacity: var(--peak); }
+    74% { opacity: calc(var(--rest) * 0.8); }
+    83% { opacity: calc(var(--peak) * 0.75); }
+  }
+
+  :global(:root:not([data-theme="dark"])) .hero-copy p + p {
+    color: color-mix(in srgb, var(--muted), var(--ink) calc(50% + var(--sunset-golden, 0) * 50%));
   }
 
   @media (min-width: 900px) {
@@ -258,6 +293,10 @@ const [resume, ...rest] = contactLinks;
 
     :global([data-theme="dark"]) .hero-sky > div {
       display: none;
+    }
+
+    :global([data-theme="dark"]) .twinkling-star {
+      display: block;
     }
 
     .hero-copy ul {
