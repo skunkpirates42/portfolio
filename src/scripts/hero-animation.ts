@@ -189,8 +189,8 @@ function createRenderer(canvas: HTMLCanvasElement) {
   function positionPinnedHero() {
     if (!track) return;
     const navigationHeight = navigation?.getBoundingClientRect().height ?? 0;
-    const top = Math.min(navigationHeight, innerHeight - hero.offsetHeight);
-    track.style.setProperty("--hero-pin-top", top + "px");
+    // svh, not innerHeight: innerHeight changes when a mobile URL bar hides, which would move the pinned hero
+    track.style.setProperty("--hero-pin-top", `min(${navigationHeight}px, calc(100svh - ${hero.offsetHeight}px))`);
   }
 
   function matchImageCrop() {
