@@ -25,10 +25,12 @@ uniform float lowestStarPixel;
 uniform sampler2D lunarSurface;
 uniform sampler2D skyline;
 uniform sampler2D pines;
+uniform sampler2D leftBank;
 uniform bool copyOverArtwork;
 uniform vec2 artworkSize;
 uniform bool daylight;
 uniform float setting;
+uniform vec2 sunsetStages;
 
 vec2 artworkUvAt(vec2 canvasUv) { return canvasUv * coverScale + coverOffset; }
 vec2 starPixelAt(vec4 star) { return (star.xy - coverOffset) / coverScale * size; }
@@ -109,6 +111,15 @@ float cloudDensity(vec2 point) {
   return bank * 0.63 + (cloudNoise(point * vec2(0.024, 0.037)) - 0.50) * 1.22;
 }
 
+// the top of this sky is the bottom of the CSS sky above it; keep both in step with .hero-sky in Hero.astro
+vec3 openSunset(float altitude) {
+  float low = smoothstep(0.17, 0.36, altitude);
+  float horizon = smoothstep(0.32, 0.54, altitude);
+  vec3 golden = mix(mix(vec3(0.937, 0.757, 0.773), vec3(0.992, 0.773, 0.659), low), vec3(1.0, 0.808, 0.565), horizon);
+  vec3 dusk = mix(mix(vec3(0.612, 0.506, 0.694), vec3(0.784, 0.545, 0.655), low), vec3(0.933, 0.627, 0.549), horizon);
+  return mix(golden, dusk, sunsetStages.y);
+}
+
 vec3 daylightClouds(vec3 sky, vec2 point, float aboveRidge, float dusk) {
   if (point.y > 280.0 || aboveRidge <= 0.0) return sky;
   vec2 source = point - vec2(sin(cloudPhase) * 21.0, 0.0);
@@ -117,8 +128,8 @@ vec3 daylightClouds(vec3 sky, vec2 point, float aboveRidge, float dusk) {
   float towardSun = sign(1410.0 - point.x);
   float sunward = cloudDensity(source + vec2(towardSun * 10.0, mix(-6.0, 4.0, dusk)));
   float light = smoothstep(-0.25, 0.28, density - sunward);
-  vec3 shade = mix(vec3(0.62, 0.73, 0.87), vec3(0.37, 0.31, 0.49), dusk);
-  vec3 highlights = mix(vec3(1.0, 0.99, 0.96), vec3(1.0, 0.62, 0.39), dusk);
+  vec3 shade = mix(mix(vec3(0.62, 0.73, 0.87), vec3(0.86, 0.65, 0.72), sunsetStages.x), vec3(0.52, 0.40, 0.60), sunsetStages.y);
+  vec3 highlights = mix(mix(vec3(1.0, 0.99, 0.96), vec3(1.0, 0.87, 0.78), sunsetStages.x), vec3(0.98, 0.68, 0.62), sunsetStages.y);
   float opacity = smoothstep(-0.13, 0.46, density) * smoothstep(2.0, 28.0, aboveRidge);
   return mix(sky, mix(shade, highlights, light), opacity * (0.94 - dusk * 0.39));
 }
@@ -202,10 +213,13 @@ vec3 landscape(vec2 sceneUv) {
     vec3 haze = mix(vec3(1.0, 0.85, 0.68), twilight, dusk);
     color = mix(color, haze, (1.0 - blueSky) * (1.0 - depth) * (0.09 + 0.18 * grazingLight));
     vec3 clearSky = mix(vec3(0.39, 0.65, 0.88), vec3(0.91, 0.95, 0.99), smoothstep(-0.12, 0.8, point.y / artworkSize.y));
-    vec3 sky = mix(clearSky, twilight, dusk * 0.86);
+    float altitude = point.y / artworkSize.y;
+    if (!copyOverArtwork) clearSky = mix(vec3(0.741, 0.867, 0.969), vec3(0.925, 0.957, 0.988), smoothstep(0.17, 0.6, altitude));
+    vec3 afternoon = vec3(0.11, -0.01, 0.01) * sunsetStages.x * (1.0 - sunsetStages.x) * 4.0;
+    vec3 sky = mix(clearSky, openSunset(altitude), sunsetStages.x) + afternoon * smoothstep(0.2, 0.5, altitude);
     color = mix(color, daylightClouds(sky, point, aboveRidge, dusk), blueSky);
     color = mix(color, vec3(dot(color, vec3(0.3, 0.6, 0.1))), warmInk * (0.56 + 0.36 * dusk - 0.39 * grazingLight));
-    color *= mix(vec3(1.0), vec3(0.44, 0.49, 0.67), mix(shadow, dusk * 0.28, blueSky));
+    color *= mix(vec3(1.0), vec3(0.44, 0.49, 0.67), mix(shadow, 0.0, blueSky));
     color = mix(color, vec3(1.0, 0.61, 0.36), ridgeLight * 0.58 * dusk * (1.0 - twilightEnd) * (1.0 - blueSky));
   } else {
     float highlight = smoothstep(0.03, 0.63, color.g);
@@ -222,6 +236,12 @@ vec3 landscape(vec2 sceneUv) {
   float skyCoverage = corridor * smoothstep(-0.45, 0.65, aboveRidge);
   if (skyCoverage > 0.0) color = mix(color, skyColor(color, point), skyCoverage);
   if (!daylight && starDistance <= 40.0) color += starburstsAt(pixel);
+  if (copyOverArtwork) {
+    float lowSunHaze = daylight ? sunsetStages.x : 0.6;
+    float distantHaze = (1.0 - smoothstep(0.24 + 0.16 * lowSunHaze, 0.64, sceneUv.x)) * smoothstep(-1.0, 1.0, -aboveRidge);
+    vec3 horizon = daylight ? mix(vec3(0.925, 0.957, 0.988), openSunset(0.42), sunsetStages.x) : vec3(0.012, 0.03, 0.065);
+    color = mix(color, horizon, distantHaze * (0.68 + 0.12 * lowSunHaze));
+  }
   return color;
 }
 
@@ -263,28 +283,52 @@ vec3 distantForest(vec3 color, float x, float depth, float wave) {
   return mix(color, ink, smoothstep(-1.0, 1.0, canopy - height) * (depth > 0.0 ? 0.72 : 1.0));
 }
 
+// (left, width, height, bottom below shore) of the painted left bank, in artwork pixels
+vec4 leftBankFrame() { return copyOverArtwork ? vec4(-20.0, 1210.0, 285.0, 245.0) : vec4(0.0, 1300.0, 162.0, 12.0); }
+
+float leftShoreDepth(float x) {
+  return copyOverArtwork ? 0.2 * max(0.0, 1190.0 - x) : 0.0;
+}
+
+vec4 leftBankAt(float x, float belowShore) {
+  vec4 frame = leftBankFrame();
+  vec2 position = vec2((x - frame.x) / frame.y, (frame.w - belowShore) / frame.z);
+  if (position.x < 0.0 || position.x > 1.0 || position.y < 0.0 || position.y > 1.0) return vec4(0.0);
+  vec4 trees = texture2D(leftBank, position, -0.8);
+  float brightness = dot(trees.rgb, vec3(0.3, 0.6, 0.1)) / max(trees.a, 0.001);
+  trees.rgb *= mix(0.5, 1.05, smoothstep(0.06, 0.46, brightness));
+  float light = dot(trees.rgb, vec3(0.3, 0.6, 0.1));
+  vec3 foliage = daylight ? mix(trees.rgb, vec3(0.04, 0.12, 0.18) * trees.a + light * 0.8, 0.45)
+                          : vec3(0.004, 0.023, 0.045) * trees.a + light * vec3(0.23, 0.45, 0.62);
+  foliage *= 1.0 - setting * 0.51;
+  return vec4(foliage, trees.a);
+}
+
+vec3 leftForest(vec3 scene, float x, float depth, float wave) {
+  float waterline = copyOverArtwork ? depth : depth - 9.0;
+  float edge = depth - waterline + leftShoreDepth(x);
+  if (waterline > -1.0) {
+    float ripple = wave * smoothstep(0.0, 32.0, waterline);
+    float height = (copyOverArtwork ? 3.0 : 13.0) + waterline * 1.28 + ripple * 14.0;
+    vec4 reflected = leftBankAt(x + sway(x, height) + ripple * 7.0, edge - height);
+    scene = mix(scene, reflected.rgb / max(reflected.a, 0.001), reflected.a * 0.95 * exp(-max(waterline, 0.0) * 0.005));
+  }
+  vec4 bank = leftBankAt(x + sway(x, max(0.0, -waterline)), edge + waterline);
+  if (!copyOverArtwork) bank *= 1.0 - smoothstep(-0.5, 0.5, waterline);
+  return scene * (1.0 - bank.a) + bank.rgb;
+}
+
 vec3 woodedBank(vec3 lake, float x, float depth, float wave) {
-  lake = mix(lake, distantForest(lake, x, depth, wave), smoothstep(960.0, 1080.0, x));
+  float forestStart = copyOverArtwork ? 1120.0 : 1080.0;
+  lake = mix(lake, distantForest(lake, x, depth, wave), smoothstep(forestStart - 60.0, forestStart, x));
+  float waterline = depth - 9.0;
   float understory = smoothstep(1510.0, 1900.0, x);
   float cover = understory * (47.0 + 12.0 * turbulence(vec2(x * 0.1, 1.0)));
   vec3 shade = daylight ? vec3(0.08, 0.17, 0.19) : vec3(0.009, 0.033, 0.058);
-  lake = mix(lake, shade * (1.0 - setting * 0.5), smoothstep(-1.0, 1.0, cover - abs(depth - 9.0)) * understory);
-  lake = pineStrip(lake, (1920.0 - x) / 470.0, depth - 9.0, wave, 112.0, x);
-  if (x > 1280.0) return lake;
-  float bank = depth - 21.0;
-  float shelter = 1.0 - smoothstep(900.0, 1270.0, x);
-  if (abs(bank) > 119.0) return lake;
-  float hill = shelter * (43.0 + 20.0 * turbulence(vec2(x * 0.013, 5.0)));
-  float height = abs(bank) + max(0.0, bank) * 0.28 + wave * 8.0;
-  float canopy = hill + shelter * turbulence(vec2(x * 0.33, 1.0)) * 17.0;
-  float sunlit = turbulence(vec2(x * 0.06, height * 0.014));
-  vec3 forest = daylight ? vec3(0.068, 0.20, 0.205) : vec3(0.015, 0.065, 0.102);
-  forest *= (0.62 + sunlit * 0.83) * (1.0 - setting * 0.48);
-  float coverAtBank = smoothstep(-1.0, 1.0, canopy - height);
-  lake = mix(lake, forest, coverAtBank * (bank > 0.0 ? 0.60 * exp(-height * 0.008) : 0.95));
-  lake = pineStrip(lake, (x - 772.0) / 505.0, bank, wave, 119.0, x);
-  return lake;
+  vec3 forest = mix(lake, shade * (1.0 - setting * 0.5), smoothstep(-1.0, 1.0, cover - abs(waterline)) * understory);
+  return pineStrip(forest, (1920.0 - x) / 470.0, waterline, wave, 112.0, x);
 }
+
 vec2 leftRidgeUv(vec2 sceneUv) {
   vec2 source = artworkUvAt(sceneUv);
   float x = source.x * artworkSize.x;
@@ -298,15 +342,11 @@ void main() {
   vec2 original = artworkUvAt(uv);
   float x = original.x * artworkSize.x;
   float artworkY = (1.0 - original.y) * artworkSize.y;
-  vec3 background = daylight ? vec3(1.0) : vec3(0.035, 0.035, 0.043);
-  if (copyOverArtwork && x <= 705.0 && artworkY >= 540.0) {
-    gl_FragColor = vec4(background, 1.0);
-    return;
-  }
   float shore = max(518.0, (1.0 - coverOffset.y - 0.29 * coverScale.y) * artworkSize.y);
   float distanceToWater = shore - artworkY;
   float depthInLake = max(0.0, -distanceToWater);
-  bool inWater = depthInLake > 0.0;
+  float bankDistance = artworkY - shore - leftShoreDepth(x);
+  bool inWater = bankDistance > 0.0;
   float wave = 0.0;
   vec2 sceneUv = uv;
   if (inWater) {
@@ -328,11 +368,7 @@ void main() {
     color += shine * exp(-path * path) * (0.11 + sparkle) * (1.0 - smoothstep(0.35, 0.95, setting));
     color += tint * (wave * 0.17 + 0.4 * exp(-depthInLake * 0.6));
   }
-  if (abs(distanceToWater) < 142.0) {
-    color = woodedBank(color, x, -distanceToWater, wave);
-  }
-  float textFade = 0.60 * smoothstep(240.0, 360.0, artworkY);
-  float linkFade = smoothstep(391.0, 540.0, artworkY);
-  float copyFade = copyOverArtwork ? 1.0 - smoothstep(705.0, 1050.0, x) : 0.0;
-  gl_FragColor = vec4(mix(color, background, max(textFade, linkFade) * copyFade), 1.0);
+  if (abs(bankDistance) < 122.0) color = woodedBank(color, x, bankDistance, wave);
+  if (x < 1310.0) color = leftForest(color, x, bankDistance, wave);
+  gl_FragColor = vec4(color, 1.0);
 }`;

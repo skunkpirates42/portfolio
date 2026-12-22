@@ -7,6 +7,7 @@ import {
   loopPhase,
   pointerInBox,
   starUniforms,
+  sunsetStages,
 } from "../src/lib/hero-artwork";
 
 describe("coverCrop", () => {
@@ -83,5 +84,21 @@ describe("starUniforms", () => {
     expect(values[0]).toBeCloseTo(41.8 / 1902);
     expect(values[1]).toBeCloseTo(1 - 38.3 / 827);
     expect(values[3]).toBeCloseTo(0.4);
+  });
+});
+
+describe("sunsetStages", () => {
+  it("keeps the sky in daylight before the scroll starts", () => {
+    expect(sunsetStages(0)).toEqual({ golden: 0, dusk: 0 });
+  });
+
+  it("turns golden before dusk begins", () => {
+    const { golden, dusk } = sunsetStages(0.45);
+    expect(golden).toBeGreaterThan(0.8);
+    expect(dusk).toBe(0);
+  });
+
+  it("finishes in full dusk", () => {
+    expect(sunsetStages(1)).toEqual({ golden: 1, dusk: 1 });
   });
 });

@@ -73,3 +73,17 @@ export function artworkForTheme(theme: Theme): { artwork: Artwork; starsTwinkle:
 export function starUniforms(imageWidth: number, imageHeight: number): number[] {
   return STAR_POSITIONS.flatMap(([x, y], index) => [x / imageWidth, 1 - y / imageHeight, 0, FLARE_TIMING_OFFSETS[index]]);
 }
+
+export interface SunsetStages {
+  golden: number;
+  dusk: number;
+}
+
+function easeBetween(start: number, end: number, value: number): number {
+  const progress = Math.min(1, Math.max(0, (value - start) / (end - start)));
+  return progress * progress * (3 - 2 * progress);
+}
+
+export function sunsetStages(scrollProgress: number): SunsetStages {
+  return { golden: easeBetween(0.04, 0.55, scrollProgress), dusk: easeBetween(0.48, 1, scrollProgress) };
+}

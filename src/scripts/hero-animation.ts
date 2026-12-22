@@ -1,5 +1,5 @@
 import { isTheme, oppositeTheme, type Theme } from "../lib/theme";
-import { advanceLoop, artworkForTheme, coverCrop, loopPhase, pointerInBox, starUniforms, type Artwork } from "../lib/hero-artwork";
+import { advanceLoop, artworkForTheme, coverCrop, loopPhase, pointerInBox, starUniforms, sunsetStages, type Artwork } from "../lib/hero-artwork";
 import { FRAGMENT_SHADER, VERTEX_SHADER } from "../lib/hero-shader";
 import { skylineTexture } from "../lib/hero-skyline";
 
@@ -76,6 +76,15 @@ function uploadTexture(gl: WebGLRenderingContext, unit: number, source: TexImage
   return texture;
 }
 
+function uploadMinifiedTexture(gl: WebGLRenderingContext, unit: number, source: TexImageSource) {
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  const texture = uploadTexture(gl, unit, source);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  return texture;
+}
+
 function createRenderer(canvas: HTMLCanvasElement) {
   const context = canvas.getContext("webgl", { alpha: false, antialias: false });
   if (!context) throw new Error("WebGL unavailable");
@@ -90,16 +99,42 @@ function createRenderer(canvas: HTMLCanvasElement) {
   const stars = starUniforms(width, height);
   gl.uniform4fv(uniform("stars"), stars);
   const lowestStar = Math.min(...stars.filter((_, index) => index % 4 === 1));
-  for (const [unit, name] of ["artwork", "contourMask", "lunarSurface", "skyline", "pines"].entries()) {
+  for (const [unit, name] of ["artwork", "contourMask", "lunarSurface", "skyline", "pines", "leftBank"].entries()) {
     gl.uniform1i(uniform(name), unit);
   }
   const empty = new ImageData(1, 1);
   uploadTexture(gl, 1, empty);
   uploadTexture(gl, 2, empty);
   uploadTexture(gl, 4, empty);
+  uploadTexture(gl, 5, empty);
   loadImage("/images/hero/pines.webp").then(image => {
     uploadTexture(gl, 4, image);
   }).catch(() => {});
+  const requestedBanks = new Set<string>();
+  let shownBank = "";
+
+  function showLeftBank(url: string) {
+    shownBank = url;
+    if (requestedBanks.has(url)) {
+      const texture = banks.get(url);
+      if (texture) bindLeftBank(texture);
+      return;
+    }
+    requestedBanks.add(url);
+    loadImage(url).then((image) => {
+      const texture = uploadMinifiedTexture(gl, 5, image)!;
+      banks.set(url, texture);
+      if (shownBank === url) redraw();
+      else showLeftBank(shownBank);
+    }).catch(() => requestedBanks.delete(url));
+  }
+
+  function bindLeftBank(texture: WebGLTexture) {
+    gl.activeTexture(gl.TEXTURE5);
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+  }
+
+  const banks = new Map<string, WebGLTexture>();
   const backgrounds = new Map<Artwork, WebGLTexture>();
   const skylines = new Map<Artwork, WebGLTexture>();
   const pointer = { x: 0, y: 0, active: false };
@@ -148,7 +183,9 @@ function createRenderer(canvas: HTMLCanvasElement) {
     const visibleWidth = crop.scale[0];
     const center = Math.min(0.81, Math.max(0.5, 0.5 + (visibleWidth - 0.2) * 0.55));
     crop.offset[0] = Math.max((1 - visibleWidth) / 2, 0.74 - visibleWidth * center);
-    gl.uniform1i(uniform("copyOverArtwork"), bounds.width >= 900 ? 1 : 0);
+    const copyOverArtwork = bounds.width >= 900;
+    gl.uniform1i(uniform("copyOverArtwork"), copyOverArtwork ? 1 : 0);
+    showLeftBank(copyOverArtwork ? "/images/hero/forest-bank.webp" : "/images/hero/forest-strip.webp");
     gl.uniform1f(uniform("lowestStarPixel"), (lowestStar - crop.offset[1]) / crop.scale[1] * bounds.height);
     gl.uniform2f(uniform("coverScale"), ...crop.scale);
     gl.uniform2f(uniform("coverOffset"), ...crop.offset);
@@ -161,23 +198,39 @@ function createRenderer(canvas: HTMLCanvasElement) {
     gl.uniform2f(uniform("pointer"), pointer.x, pointer.y);
     gl.uniform1f(uniform("pointerActive"), pointer.active ? 1 : 0);
     gl.uniform1f(uniform("setting"), scrollProgress);
+    const { golden, dusk } = sunsetStages(scrollProgress);
+    gl.uniform2f(uniform("sunsetStages"), golden, dusk);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
   }
 
+  function redraw() {
+    if (active) draw();
+  }
+
   function updateScrollLighting() {
+    scrollProgress = measureScrollProgress();
+    lightOpenSky(scrollProgress);
+  }
+
+  function lightOpenSky(progress: number) {
+    const { golden, dusk } = sunsetStages(progress);
+    hero.style.setProperty("--sunset-golden", golden.toFixed(3));
+    hero.style.setProperty("--sunset-dusk", dusk.toFixed(3));
+  }
+
+  function measureScrollProgress() {
     if (track) {
       const travel = track.offsetHeight - hero.offsetHeight;
       if (travel > 0) {
         const distance = hero.getBoundingClientRect().top - track.getBoundingClientRect().top;
-        scrollProgress = Math.max(0, Math.min(1, distance / travel));
-        return;
+        return Math.max(0, Math.min(1, distance / travel));
       }
     }
     const bounds = canvas.getBoundingClientRect();
     const artworkTop = bounds.top + window.scrollY;
     const start = Math.max(0, artworkTop + bounds.height * 0.65 - innerHeight);
     const end = artworkTop + bounds.height * 0.35;
-    scrollProgress = Math.max(0, Math.min(1, (window.scrollY - start) / Math.max(1, end - start)));
+    return Math.max(0, Math.min(1, (window.scrollY - start) / Math.max(1, end - start)));
   }
 
   function animate(now: number) {
@@ -264,6 +317,7 @@ function createRenderer(canvas: HTMLCanvasElement) {
   function pause() {
     active = false;
     cancelAnimationFrame(frame);
+    lightOpenSky(0);
   }
   return { show, startMotion, pause };
 }

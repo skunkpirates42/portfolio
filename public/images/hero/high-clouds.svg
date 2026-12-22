@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 700" preserveAspectRatio="none">
+<defs>
+<filter id="mist" x="-60%" y="-100%" width="220%" height="300%">
+<feTurbulence type="fractalNoise" baseFrequency=".018 .038" numOctaves="5" result="noise"/>
+<feDisplacementMap in="SourceGraphic" in2="noise" scale="125" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<radialGradient id="haze"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+</defs>
+<g fill="url(#haze)" filter="url(#mist)" opacity=".84">
+<ellipse cx="45" cy="80" rx="176" ry="44"/>
+<ellipse cx="425" cy="148" rx="178" ry="54"/>
+<ellipse cx="315" cy="170" rx="150" ry="24"/>
+<ellipse cx="42" cy="490" rx="195" ry="53"/>
+<ellipse cx="485" cy="595" rx="195" ry="35"/>
+</g></svg>
