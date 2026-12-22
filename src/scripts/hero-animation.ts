@@ -8,6 +8,7 @@ const INTERACTION_HOLD_MS = 220;
 const CLOUD_LOOP_SECONDS = 48;
 const BREATHING_STRENGTH = 0.6;
 const LARGEST_PIXEL_RATIO = 1.5;
+const LEFT_BANK_FADE_MS = 600;
 
 interface HeroElements {
   scene: HTMLElement;
@@ -112,8 +113,10 @@ function createRenderer(canvas: HTMLCanvasElement) {
   }).catch(() => {});
   const requestedBanks = new Set<string>();
   let shownBank = "";
+  let leftBankArrival = Infinity;
 
   function showLeftBank(url: string) {
+    if (url !== shownBank) leftBankArrival = banks.has(url) ? -Infinity : Infinity;
     shownBank = url;
     if (requestedBanks.has(url)) {
       const texture = banks.get(url);
@@ -124,9 +127,23 @@ function createRenderer(canvas: HTMLCanvasElement) {
     loadImage(url).then((image) => {
       const texture = uploadMinifiedTexture(gl, 5, image)!;
       banks.set(url, texture);
-      if (shownBank === url) redraw();
+      if (shownBank === url) fadeInLeftBank();
       else showLeftBank(shownBank);
     }).catch(() => requestedBanks.delete(url));
+  }
+
+  function fadeInLeftBank() {
+    leftBankArrival = active ? performance.now() : -Infinity;
+    drawUntilLeftBankIsOpaque();
+  }
+
+  function drawUntilLeftBankIsOpaque() {
+    if (!motionReady) redraw();
+    if (leftBankOpacity() < 1) requestAnimationFrame(drawUntilLeftBankIsOpaque);
+  }
+
+  function leftBankOpacity() {
+    return Math.max(0, Math.min(1, (performance.now() - leftBankArrival) / LEFT_BANK_FADE_MS));
   }
 
   function bindLeftBank(texture: WebGLTexture) {
@@ -200,6 +217,7 @@ function createRenderer(canvas: HTMLCanvasElement) {
     gl.uniform1f(uniform("setting"), scrollProgress);
     const { golden, dusk } = sunsetStages(scrollProgress);
     gl.uniform2f(uniform("sunsetStages"), golden, dusk);
+    gl.uniform1f(uniform("leftBankOpacity"), leftBankOpacity());
     gl.drawArrays(gl.TRIANGLES, 0, 6);
   }
 
