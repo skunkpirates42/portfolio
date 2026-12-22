@@ -13,12 +13,10 @@ export const roles: Role[] = [
     location: "Remote",
     period: "May 2023 - Aug 2026",
     points: [
-      "Built dashboards and custom reporting tools for the merchant analytics platform, serving 20,000+ merchants.",
-      "Sole frontend owner of Custom Analytics Reporting, launched to all Recharge merchants in July 2026. Took it through two architectural generations, from canned reports with pre-selected metrics and dimensions to fully customizable reports, and owned the Recharts visualization UI and the API contract alongside a backend engineer.",
-      "Expanded the LLM-powered SMS concierge, where subscribers manage their subscriptions over text, into the UK. Built the React/TypeScript signup form and the Python/Flask flow that submits merchant details to Twilio for regulatory approval, and extended the status webhook to handle pending, approved and rejected states with email notification.",
-      "Part of the team that moved the analytics platform from daily flat-file exports to a Snowflake pipeline with 4x daily data freshness. Worked into the Python/Flask API on response shapes, serialization, and tracing issues into the query layer.",
-      "Built the analytics UI on Recharge's internal design system, reviewed design-system merge requests, and contributed new components to it.",
-      "Built an agentic development workflow with Claude Code and MCP integrations across Jira, Figma and Slack, assembling ticket context and codebase structure into reviewed implementation plans before writing code.",
+      "Owned the frontend for Custom Analytics Reporting, launched to all Recharge merchants in July 2026, and built new dashboards for the analytics platform.",
+      "Worked in the Python/Flask API on response shapes, serialization and query bugs, on the team that moved analytics from daily flat files to a Snowflake pipeline refreshed 4x a day.",
+      "Contributed components to Recharge's design system and reviewed its merge requests.",
+      "Built an agentic workflow with Claude Code and MCP that turned Jira, Figma and Slack context into implementation plans I reviewed before writing code.",
     ],
   },
   {
@@ -27,7 +25,7 @@ export const roles: Role[] = [
     location: "Remote",
     period: "Nov 2022 - May 2023",
     points: [
-      "Led the architectural design and development of the customer portal rebuild, using React, Zustand, Material UI, Node, Express, Redis, PostgreSQL and Twilio.",
+      "Led the rebuild of the subscriber-facing customer portal in React and Node.",
     ],
   },
   {
@@ -36,7 +34,7 @@ export const roles: Role[] = [
     location: "Remote",
     period: "Feb 2021 - Oct 2022",
     points: [
-      "Developed and maintained e-commerce subscription management software using Vue, TypeScript, Nuxt, Vuetify, Cypress, Jinja, Flask and SQL.",
+      "Built subscription management features for merchants and their customers in Vue, Nuxt and TypeScript, with Cypress tests.",
     ],
   },
   {
@@ -45,8 +43,8 @@ export const roles: Role[] = [
     location: "Portland, ME / Remote",
     period: "Apr 2019 - Feb 2021",
     points: [
-      "Iterated on a digital prescription management platform serving 100,000+ veterinary customers using the Scaled Agile Framework, with React, TypeScript, Apollo, GraphQL, Express, Node.js, MongoDB, MySQL, Java, Spring Boot and Kafka.",
-      "Joined as a software developer intern in April 2019 and was offered a full-time role after six weeks.",
+      "Built frontend features in React, TypeScript and GraphQL for a digital prescription platform serving 100,000+ veterinary customers, with light backend work in Java and Spring Boot.",
+      "Joined as an intern and was offered a full-time role after six weeks.",
     ],
   },
 ];
