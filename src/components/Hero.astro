@@ -1,11 +1,25 @@
 ---
 import { contactLinks } from "../data/links";
+import { twinklingStars } from "../data/twinkling-stars";
 
 const [resume, ...rest] = contactLinks;
 ---
 
 <div data-hero-track>
 <section data-hero class="hero relative isolate overflow-hidden">
+  <div class="hero-sky" aria-hidden="true">
+    <div class="sky-golden"></div>
+    <div class="sky-dusk"></div>
+    <div class="sky-lit-clouds"></div>
+    {
+      twinklingStars.map(({ left, top, size, rest, peak, seconds, delay }) => (
+        <i
+          class="twinkling-star"
+          style={`left:${left}%;top:${top}%;width:${size}px;height:${size}px;--rest:${rest};--peak:${peak};animation-duration:${seconds}s;animation-delay:-${delay}s`}
+        />
+      ))
+    }
+  </div>
   <div class="hero-background" aria-hidden="true">
     <div class="hero-artwork hero-preview hero-preview-night hidden in-data-[theme=dark]:block" aria-hidden="true"></div>
     <div class="hero-artwork hero-preview hero-preview-day in-data-[theme=dark]:hidden" aria-hidden="true"></div>
@@ -134,18 +148,7 @@ const [resume, ...rest] = contactLinks;
 
   .hero-background {
     z-index: -1;
-    /* the left side stays faint behind the hero text and reaches full strength by 65%; eased stops avoid a visible edge where a linear fade starts */
-    mask-image: linear-gradient(to right, rgb(0 0 0 / 0.350) 0%, rgb(0 0 0 / 0.368) 6%, rgb(0 0 0 / 0.418) 13%, rgb(0 0 0 / 0.490) 20%, rgb(0 0 0 / 0.579) 26%, rgb(0 0 0 / 0.675) 32%, rgb(0 0 0 / 0.771) 39%, rgb(0 0 0 / 0.860) 46%, rgb(0 0 0 / 0.932) 52%, rgb(0 0 0 / 0.982) 58%, rgb(0 0 0 / 1.000) 65%), linear-gradient(black 68%, transparent 99%);
-    mask-composite: intersect;
-  }
-
-  /* a soft glow in the page colour lifts body-size text off the contour lines behind it */
-  .hero-copy p + p,
-  .hero-copy li:not(:first-child) a {
-    text-shadow:
-      0 0 4px var(--ground),
-      0 0 10px var(--ground),
-      0 0 18px var(--ground);
+    mask-image: linear-gradient(black 88%, rgb(0 0 0 / 0.86) 94%, transparent 100%);
   }
 
   /* a 69x30 copy of each artwork, inline so it paints with the page while the full image downloads */
@@ -187,9 +190,52 @@ const [resume, ...rest] = contactLinks;
     visibility: hidden;
   }
 
+  .hero-sky,
+  .twinkling-star {
+    display: none;
+  }
+
+  .twinkling-star {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(#fff 25%, #cfe4ff88 45%, transparent 70%);
+    opacity: var(--rest);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .twinkling-star {
+      animation: twinkle ease-in-out infinite;
+    }
+  }
+
+  @keyframes twinkle {
+    0%, 46%, 100% { opacity: var(--rest); }
+    58% { opacity: calc(var(--rest) * 0.55); }
+    67% { opacity: var(--peak); }
+    74% { opacity: calc(var(--rest) * 0.8); }
+    83% { opacity: calc(var(--peak) * 0.75); }
+  }
+
+  :global(:root:not([data-theme="dark"])) .hero-copy p + p {
+    color: color-mix(in srgb, var(--muted), var(--ink) calc(50% + var(--sunset-golden, 0) * 50%));
+  }
+
   @media (min-width: 900px) {
-    .hero-copy p {
-      max-width: min(33rem, 51vw);
+    .hero-copy {
+      padding-top: 5.25rem;
+    }
+
+    .hero-copy p + p {
+      max-width: min(27rem, 44vw);
+      margin-top: 1.25rem;
+    }
+
+    /* the still artwork has no distance haze of its own, so its left side is faded for the text */
+    @media (prefers-reduced-motion: reduce) {
+      .hero-background {
+        mask-image: linear-gradient(black 88%, transparent), linear-gradient(to right, rgb(0 0 0 / 0.35), black 65%);
+        mask-composite: intersect;
+      }
     }
   }
 
@@ -197,6 +243,60 @@ const [resume, ...rest] = contactLinks;
     .hero {
       min-height: 0;
       padding-bottom: max(300px, 46vw);
+    }
+
+    .hero-sky {
+      display: block;
+      position: absolute;
+      inset: 0 0 max(247px, 38vw);
+      z-index: -2;
+      background: url("/images/hero/high-clouds.svg") center top / 100% 100% no-repeat,
+        linear-gradient(#8ac1ef, #d9edfd 36%, #e4f2ff 65%, #79b5e6);
+      mask-image: linear-gradient(black 96%, transparent);
+    }
+
+    .hero-sky > div {
+      position: absolute;
+      inset: 0;
+      will-change: opacity;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero-sky {
+        background: url("/images/hero/high-clouds.svg") center top / 100% 100% no-repeat,
+          linear-gradient(#83bcee, #a3cef3 40%, #bdddf7 86%);
+      }
+    }
+
+    /* the last colour of each gradient is the top of clearSky and openSunset in src/lib/hero-shader.ts */
+    .sky-golden {
+      background: linear-gradient(#a3b6e2, #cdc7e8 26%, #ecd3e0 55%, #f8d3cb 74%, #efc1c5 86%);
+      opacity: var(--sunset-golden, 0);
+    }
+
+    .sky-dusk {
+      background: linear-gradient(#7f8bc0, #9a90c6 30%, #b796c2 58%, #b78fb9 74%, #9c81b1 86%);
+      opacity: var(--sunset-dusk, 0);
+    }
+
+    .sky-lit-clouds {
+      background: linear-gradient(#ffe3d3, #ffd0bd 60%, #ffc2ae);
+      mask: url("/images/hero/high-clouds.svg") center top / 100% 100% no-repeat;
+      opacity: calc(var(--sunset-golden, 0) * (0.9 - 0.4 * var(--sunset-dusk, 0)));
+    }
+
+    :global([data-theme="dark"]) .hero-sky {
+      background: linear-gradient(transparent 20%, #07132899 38%, #07132888 72%, transparent),
+        url("/images/hero/star-field.svg") center top / cover no-repeat,
+        linear-gradient(#071328, #0a172b 45%, #050c19);
+    }
+
+    :global([data-theme="dark"]) .hero-sky > div {
+      display: none;
+    }
+
+    :global([data-theme="dark"]) .twinkling-star {
+      display: block;
     }
 
     .hero-copy ul {
@@ -212,7 +312,7 @@ const [resume, ...rest] = contactLinks;
       top: auto;
       bottom: 0;
       height: max(338px, 52vw);
-      mask-image: linear-gradient(transparent, black 23%, black 79%, transparent);
+      mask-image: linear-gradient(transparent, black 23%, black 87%, transparent);
       mask-composite: add;
     }
   }
