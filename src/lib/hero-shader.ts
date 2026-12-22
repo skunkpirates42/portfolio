@@ -361,14 +361,16 @@ void main() {
     wave += pointerActive * sin(wake * 0.16 - phase * 8.0) * exp(-wake / 105.0) * 0.38;
     float chop = smoothstep(0.0, 145.0, depthInLake);
     float reflectedHeight = shore - 170.0;
+    float rippleReach = 1.0;
     if (copyOverArtwork) {
       float farPeaks = 1.0 - smoothstep(420.0, 900.0, x);
-      reflectedHeight = mix(reflectedHeight, 195.0, farPeaks);
-      reflectionFade = 0.65 * farPeaks;
+      reflectedHeight = mix(reflectedHeight, 178.0, farPeaks);
+      reflectionFade = 0.15 * farPeaks;
+      rippleReach = 1.0 - 0.5 * farPeaks;
     }
     float reflection = depthInLake * reflectedHeight / (artworkSize.y * (1.0 - coverOffset.y) - shore);
-    sceneUv.y += (depthInLake + reflection + wave * (4.0 + 16.0 * chop)) / (artworkSize.y * coverScale.y);
-    sceneUv.x += wave * 10.0 * chop / (artworkSize.x * coverScale.x);
+    sceneUv.y += (depthInLake + reflection + wave * rippleReach * (4.0 + 16.0 * chop)) / (artworkSize.y * coverScale.y);
+    sceneUv.x += wave * rippleReach * 10.0 * chop / (artworkSize.x * coverScale.x);
   }
   vec3 color = landscape(leftRidgeUv(sceneUv, shore), reflectionFade);
   if (inWater) {
