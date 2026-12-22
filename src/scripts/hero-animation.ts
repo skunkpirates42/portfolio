@@ -3,6 +3,8 @@ import { advanceLoop, artworkForTheme, coverCrop, loopPhase, pointerInBox, starU
 import { FRAGMENT_SHADER, VERTEX_SHADER } from "../lib/hero-shader";
 import { skylineTexture } from "../lib/hero-skyline";
 
+const IDLE_FRAME_MS = 1000 / 30;
+const INTERACTION_HOLD_MS = 220;
 const CLOUD_LOOP_SECONDS = 48;
 const BREATHING_STRENGTH = 0.6;
 const LARGEST_PIXEL_RATIO = 1.5;
@@ -85,7 +87,9 @@ function createRenderer(canvas: HTMLCanvasElement) {
   const width = 1902;
   const height = 827;
   gl.uniform2f(uniform("artworkSize"), width, height);
-  gl.uniform4fv(uniform("stars"), starUniforms(width, height));
+  const stars = starUniforms(width, height);
+  gl.uniform4fv(uniform("stars"), stars);
+  const lowestStar = Math.min(...stars.filter((_, index) => index % 4 === 1));
   for (const [unit, name] of ["artwork", "contourMask", "lunarSurface", "skyline", "pines"].entries()) {
     gl.uniform1i(uniform(name), unit);
   }
@@ -107,6 +111,12 @@ function createRenderer(canvas: HTMLCanvasElement) {
   let motionReady = false;
   let active = false;
   let frame = 0;
+  let interactiveUntil = 0;
+  let nextIdleFrame = 0;
+
+  function prioritizeInteraction() {
+    interactiveUntil = performance.now() + INTERACTION_HOLD_MS;
+  }
 
   const track = canvas.closest<HTMLElement>("[data-hero-track][data-pinned]");
   const hero = canvas.closest<HTMLElement>("[data-hero]")!;
@@ -139,6 +149,7 @@ function createRenderer(canvas: HTMLCanvasElement) {
     const center = Math.min(0.81, Math.max(0.5, 0.5 + (visibleWidth - 0.2) * 0.55));
     crop.offset[0] = Math.max((1 - visibleWidth) / 2, 0.74 - visibleWidth * center);
     gl.uniform1i(uniform("copyOverArtwork"), bounds.width >= 900 ? 1 : 0);
+    gl.uniform1f(uniform("lowestStarPixel"), (lowestStar - crop.offset[1]) / crop.scale[1] * bounds.height);
     gl.uniform2f(uniform("coverScale"), ...crop.scale);
     gl.uniform2f(uniform("coverOffset"), ...crop.offset);
     gl.uniform2f(uniform("size"), bounds.width, bounds.height);
@@ -171,18 +182,22 @@ function createRenderer(canvas: HTMLCanvasElement) {
 
   function animate(now: number) {
     if (!active || !visible || !motionReady) return;
-    const seconds = (now - previous) / 1000;
+    frame = requestAnimationFrame(animate);
+    if (now >= interactiveUntil && now < nextIdleFrame - 0.5) return;
+    const missedDeadline = now - nextIdleFrame >= IDLE_FRAME_MS;
+    nextIdleFrame = (now < interactiveUntil || missedDeadline ? now : nextIdleFrame) + IDLE_FRAME_MS;
+    const seconds = Math.max(0, now - previous) / 1000;
     elapsed = advanceLoop(elapsed, seconds);
     cloudSeconds = (cloudSeconds + Math.min(seconds, 0.05)) % CLOUD_LOOP_SECONDS;
     previous = now;
     draw();
-    frame = requestAnimationFrame(animate);
   }
 
 
   function resumeAnimation() {
     cancelAnimationFrame(frame);
     previous = performance.now();
+    nextIdleFrame = previous;
     if (active && visible && motionReady) frame = requestAnimationFrame(animate);
   }
 
@@ -216,6 +231,7 @@ function createRenderer(canvas: HTMLCanvasElement) {
       resumeAnimation();
     }).observe(canvas);
     scene.addEventListener("pointermove", (event) => {
+      prioritizeInteraction();
       Object.assign(pointer, pointerInBox(event.clientX, event.clientY, canvas.getBoundingClientRect()), { active: true });
     });
     scene.addEventListener("pointerleave", () => { pointer.active = false; });
@@ -241,6 +257,7 @@ function createRenderer(canvas: HTMLCanvasElement) {
   });
   window.addEventListener("scroll", () => {
     if (!active || !visible) return;
+    prioritizeInteraction();
     updateScrollLighting();
     if (!motionReady) draw();
   }, { passive: true });

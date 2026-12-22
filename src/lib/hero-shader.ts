@@ -21,6 +21,7 @@ uniform float cloudPhase;
 uniform vec2 size;
 uniform vec4 stars[8];
 uniform float flareStrength;
+uniform float lowestStarPixel;
 uniform sampler2D lunarSurface;
 uniform sampler2D skyline;
 uniform sampler2D pines;
@@ -165,7 +166,12 @@ vec3 landscape(vec2 sceneUv) {
   float corridor = smoothstep(1020.0, 1040.0, point.x) * (1.0 - smoothstep(1710.0, 1730.0, point.x));
   vec2 pixel = sceneUv * size;
   // star pixels are also in the contour mask, so stars are held still and only the contour lines move
-  float contour = texture2D(contourMask, artUv).r * smoothstep(4.0, 10.0, nearestStarDistance(pixel));
+  float contour = texture2D(contourMask, artUv).r;
+  float starDistance = 1e4;
+  if (pixel.y >= lowestStarPixel - 40.0 && (!daylight || contour > 0.0)) {
+    starDistance = nearestStarDistance(pixel);
+    contour *= smoothstep(4.0, 10.0, starDistance);
+  }
   float drift = (sin(pixel.x * 0.0078 + pixel.y * 0.0027 - phase * 4.0) * 2.4 + sin(pixel.x * 0.0034 - pixel.y * 0.004 + phase * 2.0) * 1.5) * driftStrength;
   float pointerDistance = length((uv - pointer) * size);
   float ripple = sin(pointerDistance * 0.045 - phase * 6.0) * exp(-pointerDistance / 110.0) * 3.0 * pointerActive;
@@ -215,7 +221,8 @@ vec3 landscape(vec2 sceneUv) {
   color *= 1.0 - 0.18 * twilightEnd * smoothstep(0.0, 120.0, -aboveRidge);
   float skyCoverage = corridor * smoothstep(-0.45, 0.65, aboveRidge);
   if (skyCoverage > 0.0) color = mix(color, skyColor(color, point), skyCoverage);
-  return color + starburstsAt(pixel);
+  if (!daylight && starDistance <= 40.0) color += starburstsAt(pixel);
+  return color;
 }
 
 float sway(float x, float height) {
@@ -266,6 +273,7 @@ vec3 woodedBank(vec3 lake, float x, float depth, float wave) {
   if (x > 1280.0) return lake;
   float bank = depth - 21.0;
   float shelter = 1.0 - smoothstep(900.0, 1270.0, x);
+  if (abs(bank) > 119.0) return lake;
   float hill = shelter * (43.0 + 20.0 * turbulence(vec2(x * 0.013, 5.0)));
   float height = abs(bank) + max(0.0, bank) * 0.28 + wave * 8.0;
   float canopy = hill + shelter * turbulence(vec2(x * 0.33, 1.0)) * 17.0;
@@ -311,17 +319,16 @@ void main() {
     sceneUv.x += wave * 10.0 * chop / (artworkSize.x * coverScale.x);
   }
   vec3 color = landscape(leftRidgeUv(sceneUv));
-  if (distanceToWater < 230.0) {
-    if (inWater) {
-      vec3 tint = daylight ? vec3(0.015, 0.39, 0.43) : vec3(0.005, 0.15, 0.22);
-      float sparkle = smoothstep(0.46, 0.66, wave);
-      float path = (x - mix(1405.0, 1310.0, setting)) / (52.0 + depthInLake * 0.25);
-      vec3 shine = daylight ? vec3(1.0, 0.75, 0.34) : vec3(0.63, 0.88, 1.0);
-      color = mix(color, tint * (1.0 - setting * 0.64), 0.29 + wave * 0.13);
-      color += shine * exp(-path * path) * (0.11 + sparkle) * (1.0 - smoothstep(0.35, 0.95, setting));
-      color += tint * (wave * 0.17 + 0.4 * exp(-depthInLake * 0.6));
-    }
-
+  if (inWater) {
+    vec3 tint = daylight ? vec3(0.015, 0.39, 0.43) : vec3(0.005, 0.15, 0.22);
+    float sparkle = smoothstep(0.46, 0.66, wave);
+    float path = (x - mix(1405.0, 1310.0, setting)) / (52.0 + depthInLake * 0.25);
+    vec3 shine = daylight ? vec3(1.0, 0.75, 0.34) : vec3(0.63, 0.88, 1.0);
+    color = mix(color, tint * (1.0 - setting * 0.64), 0.29 + wave * 0.13);
+    color += shine * exp(-path * path) * (0.11 + sparkle) * (1.0 - smoothstep(0.35, 0.95, setting));
+    color += tint * (wave * 0.17 + 0.4 * exp(-depthInLake * 0.6));
+  }
+  if (abs(distanceToWater) < 142.0) {
     color = woodedBank(color, x, -distanceToWater, wave);
   }
   float textFade = 0.60 * smoothstep(240.0, 360.0, artworkY);
