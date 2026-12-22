@@ -167,6 +167,66 @@ const [resume, ...rest] = contactLinks;
     background-image: url(data:image/webp;base64,UklGRmYBAABXRUJQVlA4IFoBAADQCACdASpFAB4APqFEnEkmJCMhLNgOqMAUCWMAyFQNgbm+U6qkWbs7L08gV5nkwCZ6auniC+d/nL7i/63uCuTIzDx6PpW5uCE77oQqp7IAAP76mg8ntSHpFgwP/XjJPvEHuuUbC4ndqbyaP7zPspp7JuItd3Y8hrR+c1akXFA0qQeNipiWIZ07D/3o7lFkKhWKtUDEKgELGWyq+XEk8Nt4bvQHx1SUzx1vJLJy7uir98AAQSgPJh4n/949+zQ+mvG5TFZFOV+0BpT+PDxzrjWEtgmN3TjgiQimd4TWBFAQWgxwV5FZDBet9Py3+B/fwk6VdOR00vS/WJPFe4MoP822vfMNUp95IaKAFMQBqTkCtPAQY3NSoxdqyLcOfhee9Zd4C55ad/ZTkspIAjr5c+TU60t+ijoO00v8l21eAJApVW+Shxv7ohSam3VpJhx0CPKXgCdypGWLwAAA);
   }
 
+  /* the animated scene has its own previews: tiny snapshots of the finished canvas, cropped the way matchImageCrop crops it */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-preview.hero-artwork {
+      inset: -28px;
+      width: auto;
+      height: auto;
+      transform: none;
+      background-image: var(--preview), var(--preview);
+      background-repeat: no-repeat;
+      background-size: auto calc(100% - 56px), 100% 100%;
+      background-position: center;
+    }
+
+    .hero-preview-day {
+      --preview: url(data:image/webp;base64,UklGRkQCAABXRUJQVlA4IDgCAABwDQCdASpgACoAPt1Ypk2opKOiLjQOYRAbiWYAwjvozNEYPAbdrcSn2AvL2itfvhBncc5iDXzPJU9iFKZ50KSFkV1AU0lsVdBKw/H6X7rI/B32HrL4a33Gn6FOhQB5M68UfZeLuXVkAI8rl+GstvFyzYnhQAD+8X19AYbVMWPzldVOfoflaOzKzq0YvGL8EkGF1ZoaJ9zUzVHpHnLOCDfycsfo5lsaT36IMT6PDbw/f2vu4QX1AGbfmqyN9YvK+vOOSh5/co67XHayEQ9D5YQpGTplJIMNrEZKimx3OREPJ5N0VlC9/e9C2UGyLBdI9HT4++3S3F0Hc8X3ecrl6gQn8ZzWC9rwFA2wOqATmzfZ48Xe7uN9Cjy8Fnx889z4i+q+VneW2Pev7a0oUXjsq/ED3OT7P6EngZqfcw9vwTnGVvZq7EufDEapyevgy7N/6iy0uWxklm8C4qixhOUTdiV9MSM+xJFNSBQoEcAQxpsy5tz+F8xd53ayeuM71JsyxYwKPcUaE2Xxx05owZiTTeRZqgnNQrLMfVnwXR4QGPlozCWhLTajwLcJLWdzBMrwlKLUd5j1+Vd3zh4aJob7j9rRQecD4eYpswNz/wuj1voaYrtHiMaj2xK+AZ/k+0aWiRhWb+Is7vUsHiQpsuQwKP+FwGXb7LMYiJjZqYqqXjNPo4iPusuxzQoOeqIJ8Hq/fWEa0YE5hfge4KlxXnR5FPRKq/JefDupOl7g4UgMiuW91lBBWdc2WcAA);
+    }
+
+    .hero-preview-night {
+      --preview: url(data:image/webp;base64,UklGRtYBAABXRUJQVlA4IMoBAAAQDACdASpgACoAPt1epk2opSMiLjYMARAbiWUAyRb0dhC20JfWnzlwBZekRRmS81e0vTvzYoeC7ZYAEiosKc6pKggCTfG/oQ7DseUJGoWFI9u6mX9LUBl/EUhoMDB81C+9tZukm0RyEgAA/vnM8e8QgTdh1tLBCbAf/xAOg9wwB79IPyE/BY5oM8tLrQc3jVZ05650HcRdZsfwGbSJ1YqYAxWnKfPggx+dBrrSVSWo6mJ/Vze/gH5Grwmdc6eURkNNjO8Ew43sqPPUAEQDYbTtFLKNMLTHkuFxrWYgC4AbDIRGMi8OC4QPkeps3vWqO24eGzcge1Hj0gVvcwszPmZjO0/myPjkWJcedp7mZNoKLwgqV5ikhPXsj4WZMHC3aFRHIzyvlsHLV7FKXGZs+qQ9FMmIuCQBHIRW/key30UpbxKA6etf7KSpBZQOz+eDwCHsviZHeiRYJCY8mReTECOAAALG9l6RPi8BOiV4nuWs/r238F8DVz06IgvSGwCXZ+afbbpRwrqA4YNXY7xY+XxiBi/RnoWsvTR2DtIlWJK+bndY2IliWMPPVFeoM5sMegHTVi9GeXvaCeo0RHRCfUm66s63mT6NKuIAAA==);
+    }
+
+    @media (max-width: 599px) {
+      .hero-preview.hero-artwork {
+        background-position: calc(108vw - 708px) center, center;
+      }
+    }
+
+    @media (min-width: 900px) {
+      .hero-preview-day {
+        --preview: url(data:image/webp;base64,UklGRnICAABXRUJQVlA4IGYCAAAwDQCdASpgACoAPt1kqlGopSOipzQLaRAbiWpf9k2lCAWC1RbgD7hoWAD9HXSB6268r+bND3IuWQ0wxmFBthN8G3/7wWhwGiAkFyluJv3o5crCdrN976GNlofP+EWp637N/cjOiSwLi8hKwm2whwbj0xgA/lE02uXxAiocBlmqdf6iGnu0v84Jx3IJXhI78QGXnF/F8kULF39w4YfyKQ0kitdI+B961Ac05BJ8cZOLZ//ueAB8QBS/KeInnO1HFj4b869WVtinVNJ2ozyDYO/xWxg9WzNDOzC/nzfMfoHmUv8BY/c+ctN75oSCGUWBxDbeAZsf7Hc7N1VCdziBG9tBVNPGDQ1vQhHfVtudqUY/iC/7dr4pH9u78geXeoDaejByC2fnNRtpKxGl4K/+Ue9Xt3JLM6g9tW3wVkcXn83ADQnCf/2j9PMIyDf3dP5vCvUqqeoOsymdjF7rEoCH+uqvIUOtORDlswsFHErHuIj34wW+2PajsHCU40C+B3hBOhMjClh5VJbWx8NOwbfmMI8VHLmhCPdBlqyx9A7th9pNDx1yVrIQqKru4qjckid4xoFAbrsulAC9yxpUPuwX9LCZlCnJN6e1cmJDKHOMTDanPy1K0nxpi5WrZJjZ5M3Tv4Ddz5lAjmBBYsmW/oL9QyuWqbw4HafayjA0A1BrHRYE+Ja8ugpgmUriZgO9dOFApvYvk066fZcSijFgDuxtbRSIENtZJlQ40P+2coe3ZFMJtJGRIMmYS4bBcIvw1/dTp5sNIdyCdjuD0RKgqec4jLYfvZecEN+kccy2WSQcgcrxyJmUsAAAAA==);
+      }
+
+      .hero-preview-night {
+        --preview: url(data:image/webp;base64,UklGRtABAABXRUJQVlA4IMQBAABwDACdASpgACoAPt1gqE6opSOiLjYKaRAbiWUAxzQOXeaXiRtztvu3jdgNlSIuT1nR10kznjbly+LIncRsW9Krt0IJc1gdk5Et2fYNf+lnQ0JBGkqm9Vx88xoaef1L7tKrVWGw9HKO+TBHIOAA/vYTVUUUfAMKENcGDMbuUjPFy+6Xn1gDUf8MylU7iSuKkZRQ+WJuUScZgb+hHnnoYJjc7fwtBMziwZkExGPsvofXXqqjHqCJWLMCmMhVNTu0cPiv2yVzgZmyrJX7K5XvYiQWO/QpZHKewpKvKn8ofbBgXezIROjMMZ+Q1QVfCkglLq84tk58Mr09wjYXkZL+TFbTldxYl+2tJIU3iD8yADJZ0UdJXuk8+UEa4FNJ6ttB1qJB+mmS3nKyvBFICUvgm5Ljh+YTgJdxtDHpkigw07VOuDNPTCgeK8IzGBzfR1SFX60mNEmTlWmtOVc4AAaGP9IA9F5NJk4k8sG/d8RRWvuigNgQ0moYMq47Zg6X/QkbgxXagd+dklfnjWoV09xkmSOSBuRSdjI7524k7Sl34Gfi8kVwV4mLk3hAGCnPT2k5SAWNRguCiri11UOcMdojKfp4JdMAAA==);
+      }
+    }
+
+    @media (min-width: 900px) and (max-width: 1139px) {
+      .hero-preview.hero-artwork {
+        background-position: calc(113vw - 1425px) center, center;
+      }
+    }
+
+    @media (min-width: 1472px) {
+      .hero-preview.hero-artwork {
+        background-size: calc(100% - 56px) calc(100% - 56px), 100% 100%;
+      }
+    }
+
+    @media (min-width: 1650px) {
+      .hero-preview-day {
+        --preview: url(data:image/webp;base64,UklGRuwBAABXRUJQVlA4IOABAAAwCwCdASpgACAAPt1gpU4opSMiLVM9sRAbiWwArk92ziAqPAYVV5/99DL+TlBimQ36mkCpIgl0Mh+50D7N302aMI1hQH7zr8rtB7GnrQUvXCeCfSOHTCkeDmpoq5BCe2qSAAD+rn52zvy2XAHCa/elp6rvP8H+pk3QFg5DfHLmX5LQju4zpEdF9subnIZ+72MmW53YVx2/5Ose1BZvd8DBe7GJHcurKysrxqjAAgwWq70CELgEYywv0K7JQqmbLZIuDxpQMSrXpcDCFilttFPk4tXW+PgxKHPM5wnAHFuqak0J16p4+N2etLcUXuMSlJbceYMmC7YdrXXgkeRe3TJgX7MCphjuPbac1cSG5S/JXx2tqjz9E4MMHo2xlgZPxqlPGT65cx0Um12ef5/P7wREetKOOJutUt+HBZzkxuvHECTUDwwaWhT5jxssMs3HTrqNjbX7g2EwKCOC45f32DM3ht6j0lOF1vecO1kLfuostehw+4ikvnX4Ud9XHzlzwJDtiw7Zr+sXcbwNFlJ7jqHf0NRU5n/uki1RqMU9wpCMq5BxbxS+i4ibY10wwg2eDzu40dnrWrtP3l2+zEPPxjGC7ziifyCBUGZQ43QB+NYhaXaoMEUZn4Xx7TkdLwtC0AA=);
+      }
+
+      .hero-preview-night {
+        --preview: url(data:image/webp;base64,UklGRoQBAABXRUJQVlA4IHgBAABQCQCdASpgACAAPt1epE2opSMiLVmckRAbiWUAxggNHdd2+sSxO7zWdATP37TRIS51RTVu2sjaVpeJEJy5wbg24zNsCH4ptwV2adlAL7AvqDumAAD+98RWyd/cnhcM57dJceydW2pgioBvT1l4D4LYWWgGMn9EZwcBf4SOBPmHnhkarcSwan5ibZ/yRZrojgAtVFmfhEfogGFFGkOWq01bXmPwDeyGGik5W6PMOMQvvbTNlNmHxqr4FfyW8eOxPMykhcOLs35CpcByd/8sHNffVuaTvd4lRMWL7zvsh0exu8N3stJRkQnEqjit7HQOThRjaqFZNabuzPh2rkJNfneWEJFdSNANkmNpH3BBEVeZcBCC13QgNdpWQdjCMWSCOTFi0Qt82WwNXGWBUFCSPBg8vbcWT3Rcz51A1Y/4rBJUCFVnJcJm+8TiCyHqYIIJcDi1eoEJ7o3G0LqhfO1YcWeYmfn7mdi0UVcGLT1yoYjitREGXWWWgAAA);
+      }
+    }
+  }
+
   /* once the sharp artwork has faded in over it, the blurred layer is dropped rather than composited under the animation */
   .hero[data-hero-artwork-shown]:not([data-hero-artwork-loading]) .hero-preview {
     visibility: hidden;

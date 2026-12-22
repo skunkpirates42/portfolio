@@ -171,7 +171,7 @@ float waveSlope(vec2 water) {
        + 0.22 * turbulence(water * vec2(0.009, 0.19) + time.yx) - 0.82;
 }
 
-vec3 landscape(vec2 sceneUv) {
+vec3 landscape(vec2 sceneUv, float reflectionFade) {
   vec2 artUv = artworkUvAt(sceneUv);
   vec2 point = vec2(artUv.x, 1.0 - artUv.y) * artworkSize;
   float aboveRidge = ridgeHeight(point.x) - point.y;
@@ -241,7 +241,9 @@ vec3 landscape(vec2 sceneUv) {
     float lowSunHaze = daylight ? sunsetStages.x : 0.6;
     float distantHaze = (1.0 - smoothstep(0.24 + 0.16 * lowSunHaze, 0.64, sceneUv.x)) * smoothstep(-1.0, 1.0, -aboveRidge);
     vec3 horizon = daylight ? mix(vec3(0.925, 0.957, 0.988), openSunset(0.42), sunsetStages.x) : vec3(0.012, 0.03, 0.065);
-    color = mix(color, horizon, distantHaze * (0.68 + 0.12 * lowSunHaze));
+    float valleyMist = smoothstep(450.0, 525.0, point.y) * lowSunHaze;
+    float haze = mix(0.3 + 0.12 * lowSunHaze + 0.36 * valleyMist, 0.88, reflectionFade);
+    color = mix(color, horizon, distantHaze * haze);
   }
   return color;
 }
@@ -285,10 +287,10 @@ vec3 distantForest(vec3 color, float x, float depth, float wave) {
 }
 
 // (left, width, height, bottom below shore) of the painted left bank, in artwork pixels
-vec4 leftBankFrame() { return copyOverArtwork ? vec4(-20.0, 1210.0, 285.0, 245.0) : vec4(0.0, 1300.0, 162.0, 12.0); }
+vec4 leftBankFrame() { return copyOverArtwork ? vec4(-20.0, 1210.0, 145.0, 85.0) : vec4(0.0, 1300.0, 162.0, 12.0); }
 
 float leftShoreDepth(float x) {
-  return copyOverArtwork ? 0.2 * max(0.0, 1190.0 - x) : 0.0;
+  return copyOverArtwork ? 0.06 * max(0.0, 1190.0 - x) : 0.0;
 }
 
 vec4 leftBankAt(float x, float belowShore) {
@@ -330,13 +332,15 @@ vec3 woodedBank(vec3 lake, float x, float depth, float wave) {
   return pineStrip(forest, (1920.0 - x) / 470.0, waterline, wave, 112.0, x);
 }
 
-vec2 leftRidgeUv(vec2 sceneUv) {
+vec2 leftRidgeUv(vec2 sceneUv, float shore) {
   vec2 source = artworkUvAt(sceneUv);
   float x = source.x * artworkSize.x;
   float rise = smoothstep(530.0, 967.0, x) * (1.0 - smoothstep(972.0, 1200.0, x));
   float elevation = 1.0 - source.y;
   float slope = smoothstep(0.26, 0.41, elevation) * (1.0 - smoothstep(0.51, 0.99, elevation));
-  return sceneUv + vec2(54.0, -40.0) * rise * slope / (artworkSize * coverScale);
+  float farPeaks = (1.0 - smoothstep(480.0, 800.0, x)) * smoothstep(0.24, 0.44, elevation);
+  vec2 followShore = vec2(0.0, shore - 587.0) * farPeaks;
+  return sceneUv + (vec2(54.0, -40.0) * rise * slope + followShore) / (artworkSize * coverScale);
 }
 
 void main() {
@@ -349,17 +353,26 @@ void main() {
   float bankDistance = artworkY - shore - leftShoreDepth(x);
   bool inWater = bankDistance > 0.0;
   float wave = 0.0;
+  float reflectionFade = 0.0;
   vec2 sceneUv = uv;
   if (inWater) {
     wave = waveSlope(vec2(x, depthInLake));
     float wake = length((uv - pointer) * size);
     wave += pointerActive * sin(wake * 0.16 - phase * 8.0) * exp(-wake / 105.0) * 0.38;
     float chop = smoothstep(0.0, 145.0, depthInLake);
-    float reflection = depthInLake * (shore - 170.0) / (artworkSize.y * (1.0 - coverOffset.y) - shore);
-    sceneUv.y += (depthInLake + reflection + wave * (4.0 + 16.0 * chop)) / (artworkSize.y * coverScale.y);
-    sceneUv.x += wave * 10.0 * chop / (artworkSize.x * coverScale.x);
+    float reflectedHeight = shore - 170.0;
+    float rippleReach = 1.0;
+    if (copyOverArtwork) {
+      float farPeaks = 1.0 - smoothstep(420.0, 900.0, x);
+      reflectedHeight = mix(reflectedHeight, 178.0, farPeaks);
+      reflectionFade = 0.15 * farPeaks;
+      rippleReach = 1.0 - 0.5 * farPeaks;
+    }
+    float reflection = depthInLake * reflectedHeight / (artworkSize.y * (1.0 - coverOffset.y) - shore);
+    sceneUv.y += (depthInLake + reflection + wave * rippleReach * (4.0 + 16.0 * chop)) / (artworkSize.y * coverScale.y);
+    sceneUv.x += wave * rippleReach * 10.0 * chop / (artworkSize.x * coverScale.x);
   }
-  vec3 color = landscape(leftRidgeUv(sceneUv));
+  vec3 color = landscape(leftRidgeUv(sceneUv, shore), reflectionFade);
   if (inWater) {
     vec3 tint = daylight ? vec3(0.015, 0.39, 0.43) : vec3(0.005, 0.15, 0.22);
     float sparkle = smoothstep(0.46, 0.66, wave);
