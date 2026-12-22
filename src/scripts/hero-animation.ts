@@ -9,6 +9,7 @@ const CLOUD_LOOP_SECONDS = 48;
 const BREATHING_STRENGTH = 0.6;
 const LARGEST_PIXEL_RATIO = 1.5;
 const LEFT_BANK_FADE_MS = 600;
+const UNNOTICEABLE_DELAY_MS = 150;
 
 interface HeroElements {
   scene: HTMLElement;
@@ -114,6 +115,15 @@ function createRenderer(canvas: HTMLCanvasElement) {
   const requestedBanks = new Set<string>();
   let shownBank = "";
   let leftBankArrival = Infinity;
+  let sceneShownAt = Infinity;
+
+  function hasCopyOverArtwork() {
+    return canvas.getBoundingClientRect().width >= 900;
+  }
+
+  function showLeftBankForLayout() {
+    showLeftBank(hasCopyOverArtwork() ? "/images/hero/forest-bank.webp" : "/images/hero/forest-strip.webp");
+  }
 
   function showLeftBank(url: string) {
     if (url !== shownBank) leftBankArrival = banks.has(url) ? -Infinity : Infinity;
@@ -133,7 +143,9 @@ function createRenderer(canvas: HTMLCanvasElement) {
   }
 
   function fadeInLeftBank() {
-    leftBankArrival = active ? performance.now() : -Infinity;
+    const now = performance.now();
+    const arrivedLate = now - sceneShownAt > UNNOTICEABLE_DELAY_MS;
+    leftBankArrival = arrivedLate ? now : -Infinity;
     drawUntilLeftBankIsOpaque();
   }
 
@@ -200,9 +212,8 @@ function createRenderer(canvas: HTMLCanvasElement) {
     const visibleWidth = crop.scale[0];
     const center = Math.min(0.81, Math.max(0.5, 0.5 + (visibleWidth - 0.2) * 0.55));
     crop.offset[0] = Math.max((1 - visibleWidth) / 2, 0.74 - visibleWidth * center);
-    const copyOverArtwork = bounds.width >= 900;
-    gl.uniform1i(uniform("copyOverArtwork"), copyOverArtwork ? 1 : 0);
-    showLeftBank(copyOverArtwork ? "/images/hero/forest-bank.webp" : "/images/hero/forest-strip.webp");
+    gl.uniform1i(uniform("copyOverArtwork"), hasCopyOverArtwork() ? 1 : 0);
+    showLeftBankForLayout();
     gl.uniform1f(uniform("lowestStarPixel"), (lowestStar - crop.offset[1]) / crop.scale[1] * bounds.height);
     gl.uniform2f(uniform("coverScale"), ...crop.scale);
     gl.uniform2f(uniform("coverOffset"), ...crop.offset);
@@ -289,6 +300,7 @@ function createRenderer(canvas: HTMLCanvasElement) {
     matchImageCrop();
     updateScrollLighting();
     draw();
+    sceneShownAt = Math.min(sceneShownAt, performance.now());
     resumeAnimation();
   }
 
@@ -337,6 +349,7 @@ function createRenderer(canvas: HTMLCanvasElement) {
     cancelAnimationFrame(frame);
     lightOpenSky(0);
   }
+  showLeftBankForLayout();
   return { show, startMotion, pause };
 }
 
