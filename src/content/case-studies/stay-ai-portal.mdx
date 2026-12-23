@@ -4,22 +4,11 @@ role: "Senior Full-Stack Software Engineer, Stay.AI"
 period: "Nov 2022 - May 2023"
 summary: "Led architectural design and development of the subscriber-facing customer portal rebuild."
 stack: ["React", "Zustand", "Material UI", "Node", "Express", "Redis", "PostgreSQL", "Twilio"]
-order: 2
+order: 3
 ---
 
-The customer portal is where subscribers go to swap a product, skip a delivery or
-cancel, so for a subscription business it's the page that most directly decides whether
-a customer stays. I led the architecture and development of the rebuild.
+The customer portal sits inside each merchant's storefront, and it's where subscribers go to
+skip, swap or cancel an order. I led the architecture and development of the rebuild.
 
-#### What the rebuild had to solve
-
-The portal sits inside each merchant's brand, so it had to be themeable per merchant
-without forking the code. We did that with CSS variables. Most subscribers open it on
-their phones, so it had to work well on mobile. The hardest part was state: subscription
-changes are asynchronous and usually applied optimistically, so when a subscriber taps
-skip they need to see it happen right away without the UI drifting out of sync with the
-server.
-
-We used Zustand for client state and kept each store small and next to the flow that
-used it, instead of one global object every component reached into.
-Twilio sent the SMS login codes subscribers used to sign in.
+I focused on making it feel instant. Skips and swaps show up right away without waiting on
+the server, and going back to a tab loads it from a client-side cache.

@@ -9,10 +9,10 @@ order: 1
 
 import ImageFrame from "../../components/ImageFrame.astro";
 
-Recharge showed merchants their revenue, but not much about what was behind it. To
-find out which products drove churn, or how a cohort's retention compared to the rest
-of their category, they had to export the data and rebuild it by hand in a spreadsheet. I built the dashboards and custom reports that
-replaced that spreadsheet work.
+Merchants could see their revenue in Recharge, but finding out what was behind it meant
+exporting the data and rebuilding it in a spreadsheet. I worked on the team that brought
+those answers into the product, and as the team evolved, I became the platform's sole
+frontend developer.
 
 <ImageFrame
   src="/images/case-studies/recharge-dashboard.webp"
@@ -22,20 +22,9 @@ replaced that spreadsheet work.
   caption="Recurring revenue and order activity, from Recharge's public marketing site."
 />
 
-#### Two generations of the same product
-
-I worked on the custom reports product across two distinct architectural generations.
-
-The first generation shipped canned reports: a fixed catalog where each report paired
-pre-selected metrics with pre-selected dimensions. It answered the most common questions
-quickly and proved people wanted them. The catch was that every new question a merchant
-asked meant engineering had to build another report.
-
-In the second generation we shipped the building blocks instead of the reports:
-merchants compose their own metrics, dimensions, groupings and comparison windows, and the report is a saved configuration rather than a hardcoded
-view. Most of the hard frontend work was in the constraints. Not every metric is valid
-against every dimension, and the UI had to stop merchants from building a query that
-couldn't return anything meaningful.
+I owned the frontend for custom reports through two generations. The first gave merchants a
+fixed set of reports. The second lets them build their own by choosing the metrics,
+groupings and date ranges.
 
 <ImageFrame
   src="/images/case-studies/recharge-custom-report.webp"
@@ -45,18 +34,6 @@ couldn't return anything meaningful.
   caption="A composed report: date range, comparison window and grouping are merchant-selected, not hardcoded. From Recharge's public marketing site."
 />
 
-#### Working across the stack boundary
-
-This wasn't only a frontend problem. Report configurations become queries against a
-warehouse, and the shape of what the UI allows is bounded by what the data layer can
-answer at acceptable latency. I worked closely with backend and data engineers on where
-that line sat, which is why the constraint rules live in one shared definition rather
-than being reimplemented in the client.
-
-<ImageFrame
-  src="/images/case-studies/recharge-churn-benchmark.webp"
-  alt="A Recharge churn benchmarking chart plotting a single store's active churn rate against 25th percentile, median and 75th percentile benchmarks, with an open tooltip showing values for June 2025."
-  width={1238}
-  height={656}
-  caption="Benchmarking a store against category percentiles, with drill-down on hover. From Recharge's public marketing site."
-/>
+With that much freedom, a merchant could put so many series on one chart that nobody could
+read it. I raised the problem while building it and worked out a fix with design: charts
+show the top series first, and merchants can turn on the rest.
