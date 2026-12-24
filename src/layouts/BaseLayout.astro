@@ -1,7 +1,6 @@
 ---
 import "../styles/global.css";
 import Nav from "../components/Nav.astro";
-import Footer from "../components/Footer.astro";
 import { personSchema } from "../data/person";
 
 interface Props {
@@ -64,6 +63,5 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <main id="main">
       <slot />
     </main>
-    <Footer />
   </body>
 </html>
