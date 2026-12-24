@@ -1,73 +1,10 @@
 ---
 import { contactLinks } from "../data/links";
-import { twinklingStars } from "../data/twinkling-stars";
 
 const [resume, ...rest] = contactLinks;
 ---
 
-<div data-hero-track>
-<section data-hero class="hero relative isolate overflow-hidden">
-  <div class="hero-sky" aria-hidden="true">
-    <div class="sky-golden"></div>
-    <div class="sky-dusk"></div>
-    <div class="sky-lit-clouds"></div>
-    {
-      twinklingStars.map(({ left, top, size, rest, peak, seconds, delay }) => (
-        <i
-          class="twinkling-star"
-          style={`left:${left}%;top:${top}%;width:${size}px;height:${size}px;--rest:${rest};--peak:${peak};animation-duration:${seconds}s;animation-delay:-${delay}s`}
-        />
-      ))
-    }
-  </div>
-  <div class="hero-background" aria-hidden="true">
-    <div class="hero-artwork hero-preview hero-preview-night hidden in-data-[theme=dark]:block" aria-hidden="true"></div>
-    <div class="hero-artwork hero-preview hero-preview-day in-data-[theme=dark]:hidden" aria-hidden="true"></div>
-    <img
-      data-hero-artwork="night"
-      class="hero-artwork hidden in-data-[theme=dark]:block"
-      data-src="/images/hero/summit-night-moon.webp"
-      data-orbit="/images/hero/summit-night-orbit.webp"
-      alt=""
-      width="1902"
-      height="827"
-      fetchpriority="high"
-    />
-    <img
-      data-hero-artwork="day"
-      class="hero-artwork in-data-[theme=dark]:hidden"
-      data-src="/images/hero/summit-day.webp"
-      data-orbit="/images/hero/summit-day-orbit.webp"
-      alt=""
-      width="1902"
-      height="827"
-      fetchpriority="high"
-    />
-    <script is:inline>
-      // Inline so only this theme's artwork is fetched; the head script has already set data-theme. Mirrors artworkForTheme in src/lib/hero-artwork.ts.
-      (() => {
-        const artwork = document.documentElement.dataset.theme === "dark" ? "night" : "day";
-        const image = document.querySelector(`[data-hero-artwork="${artwork}"]`);
-        const animate = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (animate && new URLSearchParams(location.search).get("pin") !== "0") {
-          document.querySelector("[data-hero-track]").dataset.pinned = "";
-        }
-        image.src = animate ? image.dataset.orbit : image.dataset.src;
-        if (animate && artwork === "night") {
-          const preload = document.createElement("link");
-          preload.rel = "preload";
-          preload.as = "image";
-          preload.href = "/images/hero/moon-disc-optimized.webp";
-          document.head.append(preload);
-        }
-      })();
-    </script>
-    <noscript>
-      <img class="hero-artwork" src="/images/hero/summit-day.webp" alt="" width="1902" height="827" />
-    </noscript>
-    <canvas data-hero-canvas data-contour-mask="/images/hero/contour-mask-optimized.webp" class="hero-artwork" aria-hidden="true"></canvas>
-  </div>
-
+<section class="hero">
   <div class="hero-copy mx-auto max-w-5xl px-6 pb-14 pt-24 sm:pt-32">
   <h1 class="text-5xl font-extrabold tracking-[-0.02em] text-balance sm:text-7xl">
     Peter Ramos
@@ -83,7 +20,7 @@ const [resume, ...rest] = contactLinks;
     SMS assistant, from the React form to the Python backend.
   </p>
 
-  <ul class="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">
+  <ul data-intro class="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">
     <li>
       <a
         href={resume.href}
@@ -107,177 +44,14 @@ const [resume, ...rest] = contactLinks;
   </ul>
   </div>
 </section>
-</div>
-
-<script>
-  import "../scripts/hero-animation";
-</script>
 
 <style>
-  @media (prefers-reduced-motion: no-preference) {
-    :global(body:has([data-hero-track][data-pinned])) {
-      overflow-x: clip;
-    }
-
-    [data-pinned]:not(:has([data-hero-static]))::after {
-      content: "";
-      display: block;
-      height: clamp(240px, 55svh, 520px);
-    }
-
-    [data-pinned] .hero:not([data-hero-static]) {
-      position: sticky;
-      top: var(--hero-pin-top, 0px);
-    }
-  }
-
   .hero {
-    min-height: 40rem;
-  }
-
-  .hero-background,
-  .hero-artwork {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 50% 25%;
-    pointer-events: none;
-  }
-
-  .hero-background {
-    z-index: -1;
-    mask-image: linear-gradient(black 88%, rgb(0 0 0 / 0.86) 94%, transparent 100%);
-  }
-
-  /* a 69x30 copy of each artwork, inline so it paints with the page while the full image downloads */
-  .hero-preview {
-    background-size: cover;
-    background-position: 50% 25%;
-    filter: blur(14px);
-    transform: scale(1.06);
-  }
-
-  .hero-preview-day {
-    background-image: url(data:image/webp;base64,UklGRkICAABXRUJQVlA4IDYCAABwDQCdASpFAB4APm0ukUckIiGhLNQMAIANiWwAg2YknvV53b/fc15X+s3v0c7N1gHPjeyR+4Po8xUdrX4NVS9+vJi4dzCthMrAq7Nzt8K6pzfw5SaUctevYroRa51VFKB9m8Vkw+oukzFd/FOKDMaPrkukAAD+36X3BjV0UgBkFXturyY0mcojWeK2iiY3Nt//+IDG7oFhnAP//xcanMcEAhoHFoWerKdX6EcS4H/szHJK9238+CPoAmTczPfDpIleh1KGvqbmFCEXqwUa54+fw70HSE1covECTkn8y/pn/zWuIV+r/Y3nIu7FUnQ+1VJJltrmf21/34b5y7/7WE0ydetr/UszqIphJhu1ceZGTOZTUraJBXf8wIouDboKX5Hj0Ku757yE+zCWHKm9INKfdh7yC/v78SSVvAqOxT8NBX7CUmixN5w8ad78Zf/kXiDZRH0b+CNE8BmflbeLZ24Bjb95GFnN16f0tDZvfotbZ8BGXf2H+uL6IZAlmRuxsyDocDTAoM1BHj1HS/sDCKQheSoIKhB/wefjIjGsAekPb94xjuRHBFCBEvh752o1IlQuZ6PHZ05oCN9XR4maNwyOJ5gc3U/f8P32i5tI/GBRiW3UNUTrzImrabgbdq6CmJB/Izj2nR+0ICjHTzZ+6hXwYbl8hZzwbwxKk3FApm19ZpHlY8XqD0frh0oAhoDkw7wOMGdW9derXrTx+OsEZax06xNV4/JA+qN6LadI+FsnoWxuxJIAAA==);
-  }
-
-  .hero-preview-night {
-    background-image: url(data:image/webp;base64,UklGRmYBAABXRUJQVlA4IFoBAADQCACdASpFAB4APqFEnEkmJCMhLNgOqMAUCWMAyFQNgbm+U6qkWbs7L08gV5nkwCZ6auniC+d/nL7i/63uCuTIzDx6PpW5uCE77oQqp7IAAP76mg8ntSHpFgwP/XjJPvEHuuUbC4ndqbyaP7zPspp7JuItd3Y8hrR+c1akXFA0qQeNipiWIZ07D/3o7lFkKhWKtUDEKgELGWyq+XEk8Nt4bvQHx1SUzx1vJLJy7uir98AAQSgPJh4n/949+zQ+mvG5TFZFOV+0BpT+PDxzrjWEtgmN3TjgiQimd4TWBFAQWgxwV5FZDBet9Py3+B/fwk6VdOR00vS/WJPFe4MoP822vfMNUp95IaKAFMQBqTkCtPAQY3NSoxdqyLcOfhee9Zd4C55ad/ZTkspIAjr5c+TU60t+ijoO00v8l21eAJApVW+Shxv7ohSam3VpJhx0CPKXgCdypGWLwAAA);
-  }
-
-  /* the animated scene has its own previews: tiny snapshots of the finished canvas, cropped the way matchImageCrop crops it */
-  @media (prefers-reduced-motion: no-preference) {
-    .hero-preview.hero-artwork {
-      inset: -28px;
-      width: auto;
-      height: auto;
-      transform: none;
-      background-image: var(--preview), var(--preview);
-      background-repeat: no-repeat;
-      background-size: auto calc(100% - 56px), 100% 100%;
-      background-position: center;
-    }
-
-    .hero-preview-day {
-      --preview: url(data:image/webp;base64,UklGRkQCAABXRUJQVlA4IDgCAABwDQCdASpgACoAPt1Ypk2opKOiLjQOYRAbiWYAwjvozNEYPAbdrcSn2AvL2itfvhBncc5iDXzPJU9iFKZ50KSFkV1AU0lsVdBKw/H6X7rI/B32HrL4a33Gn6FOhQB5M68UfZeLuXVkAI8rl+GstvFyzYnhQAD+8X19AYbVMWPzldVOfoflaOzKzq0YvGL8EkGF1ZoaJ9zUzVHpHnLOCDfycsfo5lsaT36IMT6PDbw/f2vu4QX1AGbfmqyN9YvK+vOOSh5/co67XHayEQ9D5YQpGTplJIMNrEZKimx3OREPJ5N0VlC9/e9C2UGyLBdI9HT4++3S3F0Hc8X3ecrl6gQn8ZzWC9rwFA2wOqATmzfZ48Xe7uN9Cjy8Fnx889z4i+q+VneW2Pev7a0oUXjsq/ED3OT7P6EngZqfcw9vwTnGVvZq7EufDEapyevgy7N/6iy0uWxklm8C4qixhOUTdiV9MSM+xJFNSBQoEcAQxpsy5tz+F8xd53ayeuM71JsyxYwKPcUaE2Xxx05owZiTTeRZqgnNQrLMfVnwXR4QGPlozCWhLTajwLcJLWdzBMrwlKLUd5j1+Vd3zh4aJob7j9rRQecD4eYpswNz/wuj1voaYrtHiMaj2xK+AZ/k+0aWiRhWb+Is7vUsHiQpsuQwKP+FwGXb7LMYiJjZqYqqXjNPo4iPusuxzQoOeqIJ8Hq/fWEa0YE5hfge4KlxXnR5FPRKq/JefDupOl7g4UgMiuW91lBBWdc2WcAA);
-    }
-
-    .hero-preview-night {
-      --preview: url(data:image/webp;base64,UklGRtYBAABXRUJQVlA4IMoBAAAQDACdASpgACoAPt1epk2opSMiLjYMARAbiWUAyRb0dhC20JfWnzlwBZekRRmS81e0vTvzYoeC7ZYAEiosKc6pKggCTfG/oQ7DseUJGoWFI9u6mX9LUBl/EUhoMDB81C+9tZukm0RyEgAA/vnM8e8QgTdh1tLBCbAf/xAOg9wwB79IPyE/BY5oM8tLrQc3jVZ05650HcRdZsfwGbSJ1YqYAxWnKfPggx+dBrrSVSWo6mJ/Vze/gH5Grwmdc6eURkNNjO8Ew43sqPPUAEQDYbTtFLKNMLTHkuFxrWYgC4AbDIRGMi8OC4QPkeps3vWqO24eGzcge1Hj0gVvcwszPmZjO0/myPjkWJcedp7mZNoKLwgqV5ikhPXsj4WZMHC3aFRHIzyvlsHLV7FKXGZs+qQ9FMmIuCQBHIRW/key30UpbxKA6etf7KSpBZQOz+eDwCHsviZHeiRYJCY8mReTECOAAALG9l6RPi8BOiV4nuWs/r238F8DVz06IgvSGwCXZ+afbbpRwrqA4YNXY7xY+XxiBi/RnoWsvTR2DtIlWJK+bndY2IliWMPPVFeoM5sMegHTVi9GeXvaCeo0RHRCfUm66s63mT6NKuIAAA==);
-    }
-
-    @media (max-width: 599px) {
-      .hero-preview.hero-artwork {
-        background-position: calc(108vw - 708px) center, center;
-      }
-    }
-
-    @media (min-width: 900px) {
-      .hero-preview-day {
-        --preview: url(data:image/webp;base64,UklGRnICAABXRUJQVlA4IGYCAAAwDQCdASpgACoAPt1kqlGopSOipzQLaRAbiWpf9k2lCAWC1RbgD7hoWAD9HXSB6268r+bND3IuWQ0wxmFBthN8G3/7wWhwGiAkFyluJv3o5crCdrN976GNlofP+EWp637N/cjOiSwLi8hKwm2whwbj0xgA/lE02uXxAiocBlmqdf6iGnu0v84Jx3IJXhI78QGXnF/F8kULF39w4YfyKQ0kitdI+B961Ac05BJ8cZOLZ//ueAB8QBS/KeInnO1HFj4b869WVtinVNJ2ozyDYO/xWxg9WzNDOzC/nzfMfoHmUv8BY/c+ctN75oSCGUWBxDbeAZsf7Hc7N1VCdziBG9tBVNPGDQ1vQhHfVtudqUY/iC/7dr4pH9u78geXeoDaejByC2fnNRtpKxGl4K/+Ue9Xt3JLM6g9tW3wVkcXn83ADQnCf/2j9PMIyDf3dP5vCvUqqeoOsymdjF7rEoCH+uqvIUOtORDlswsFHErHuIj34wW+2PajsHCU40C+B3hBOhMjClh5VJbWx8NOwbfmMI8VHLmhCPdBlqyx9A7th9pNDx1yVrIQqKru4qjckid4xoFAbrsulAC9yxpUPuwX9LCZlCnJN6e1cmJDKHOMTDanPy1K0nxpi5WrZJjZ5M3Tv4Ddz5lAjmBBYsmW/oL9QyuWqbw4HafayjA0A1BrHRYE+Ja8ugpgmUriZgO9dOFApvYvk066fZcSijFgDuxtbRSIENtZJlQ40P+2coe3ZFMJtJGRIMmYS4bBcIvw1/dTp5sNIdyCdjuD0RKgqec4jLYfvZecEN+kccy2WSQcgcrxyJmUsAAAAA==);
-      }
-
-      .hero-preview-night {
-        --preview: url(data:image/webp;base64,UklGRtABAABXRUJQVlA4IMQBAABwDACdASpgACoAPt1gqE6opSOiLjYKaRAbiWUAxzQOXeaXiRtztvu3jdgNlSIuT1nR10kznjbly+LIncRsW9Krt0IJc1gdk5Et2fYNf+lnQ0JBGkqm9Vx88xoaef1L7tKrVWGw9HKO+TBHIOAA/vYTVUUUfAMKENcGDMbuUjPFy+6Xn1gDUf8MylU7iSuKkZRQ+WJuUScZgb+hHnnoYJjc7fwtBMziwZkExGPsvofXXqqjHqCJWLMCmMhVNTu0cPiv2yVzgZmyrJX7K5XvYiQWO/QpZHKewpKvKn8ofbBgXezIROjMMZ+Q1QVfCkglLq84tk58Mr09wjYXkZL+TFbTldxYl+2tJIU3iD8yADJZ0UdJXuk8+UEa4FNJ6ttB1qJB+mmS3nKyvBFICUvgm5Ljh+YTgJdxtDHpkigw07VOuDNPTCgeK8IzGBzfR1SFX60mNEmTlWmtOVc4AAaGP9IA9F5NJk4k8sG/d8RRWvuigNgQ0moYMq47Zg6X/QkbgxXagd+dklfnjWoV09xkmSOSBuRSdjI7524k7Sl34Gfi8kVwV4mLk3hAGCnPT2k5SAWNRguCiri11UOcMdojKfp4JdMAAA==);
-      }
-    }
-
-    @media (min-width: 900px) and (max-width: 1139px) {
-      .hero-preview.hero-artwork {
-        background-position: calc(113vw - 1425px) center, center;
-      }
-    }
-
-    @media (min-width: 1472px) {
-      .hero-preview.hero-artwork {
-        background-size: calc(100% - 56px) calc(100% - 56px), 100% 100%;
-      }
-    }
-
-    @media (min-width: 1650px) {
-      .hero-preview-day {
-        --preview: url(data:image/webp;base64,UklGRuwBAABXRUJQVlA4IOABAAAwCwCdASpgACAAPt1gpU4opSMiLVM9sRAbiWwArk92ziAqPAYVV5/99DL+TlBimQ36mkCpIgl0Mh+50D7N302aMI1hQH7zr8rtB7GnrQUvXCeCfSOHTCkeDmpoq5BCe2qSAAD+rn52zvy2XAHCa/elp6rvP8H+pk3QFg5DfHLmX5LQju4zpEdF9subnIZ+72MmW53YVx2/5Ose1BZvd8DBe7GJHcurKysrxqjAAgwWq70CELgEYywv0K7JQqmbLZIuDxpQMSrXpcDCFilttFPk4tXW+PgxKHPM5wnAHFuqak0J16p4+N2etLcUXuMSlJbceYMmC7YdrXXgkeRe3TJgX7MCphjuPbac1cSG5S/JXx2tqjz9E4MMHo2xlgZPxqlPGT65cx0Um12ef5/P7wREetKOOJutUt+HBZzkxuvHECTUDwwaWhT5jxssMs3HTrqNjbX7g2EwKCOC45f32DM3ht6j0lOF1vecO1kLfuostehw+4ikvnX4Ud9XHzlzwJDtiw7Zr+sXcbwNFlJ7jqHf0NRU5n/uki1RqMU9wpCMq5BxbxS+i4ibY10wwg2eDzu40dnrWrtP3l2+zEPPxjGC7ziifyCBUGZQ43QB+NYhaXaoMEUZn4Xx7TkdLwtC0AA=);
-      }
-
-      .hero-preview-night {
-        --preview: url(data:image/webp;base64,UklGRoQBAABXRUJQVlA4IHgBAABQCQCdASpgACAAPt1epE2opSMiLVmckRAbiWUAxggNHdd2+sSxO7zWdATP37TRIS51RTVu2sjaVpeJEJy5wbg24zNsCH4ptwV2adlAL7AvqDumAAD+98RWyd/cnhcM57dJceydW2pgioBvT1l4D4LYWWgGMn9EZwcBf4SOBPmHnhkarcSwan5ibZ/yRZrojgAtVFmfhEfogGFFGkOWq01bXmPwDeyGGik5W6PMOMQvvbTNlNmHxqr4FfyW8eOxPMykhcOLs35CpcByd/8sHNffVuaTvd4lRMWL7zvsh0exu8N3stJRkQnEqjit7HQOThRjaqFZNabuzPh2rkJNfneWEJFdSNANkmNpH3BBEVeZcBCC13QgNdpWQdjCMWSCOTFi0Qt82WwNXGWBUFCSPBg8vbcWT3Rcz51A1Y/4rBJUCFVnJcJm+8TiCyHqYIIJcDi1eoEJ7o3G0LqhfO1YcWeYmfn7mdi0UVcGLT1yoYjitREGXWWWgAAA);
-      }
-    }
-  }
-
-  /* once the sharp artwork has faded in over it, the blurred layer is dropped rather than composited under the animation */
-  .hero[data-hero-artwork-shown]:not([data-hero-artwork-loading]) .hero-preview {
-    visibility: hidden;
-    transition: visibility 0s linear 0.4s;
-  }
-
-  :is(img[data-hero-artwork], canvas).hero-artwork {
-    transition: opacity 0.4s ease-out;
-  }
-
-  .hero:not([data-hero-artwork-shown]) :is(img[data-hero-artwork], canvas).hero-artwork {
-    opacity: 0;
-  }
-
-  [data-hero-ready] img.hero-artwork,
-  [data-hero-static] canvas.hero-artwork {
-    visibility: hidden;
-  }
-
-  [data-hero-artwork-loading] :is(img, canvas).hero-artwork {
-    visibility: hidden;
-  }
-
-  .hero-sky,
-  .twinkling-star {
-    display: none;
-  }
-
-  .twinkling-star {
-    position: absolute;
-    border-radius: 50%;
-    background: radial-gradient(#fff 25%, #cfe4ff88 45%, transparent 70%);
-    opacity: var(--rest);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .twinkling-star {
-      animation: twinkle ease-in-out infinite;
-    }
-  }
-
-  @keyframes twinkle {
-    0%, 46%, 100% { opacity: var(--rest); }
-    58% { opacity: calc(var(--rest) * 0.55); }
-    67% { opacity: var(--peak); }
-    74% { opacity: calc(var(--rest) * 0.8); }
-    83% { opacity: calc(var(--peak) * 0.75); }
+    min-height: calc(100svh - var(--nav-height));
   }
 
   :global(:root:not([data-theme="dark"])) .hero-copy p + p {
-    color: color-mix(in srgb, var(--muted), var(--ink) calc(50% + var(--sunset-golden, 0) * 50%));
+    color: color-mix(in srgb, var(--muted), var(--ink));
   }
 
   @media (min-width: 900px) {
@@ -289,91 +63,28 @@ const [resume, ...rest] = contactLinks;
       max-width: min(27rem, 44vw);
       margin-top: 1.25rem;
     }
-
-    /* the still artwork has no distance haze of its own, so its left side is faded for the text */
-    @media (prefers-reduced-motion: reduce) {
-      .hero-background {
-        mask-image: linear-gradient(black 88%, transparent), linear-gradient(to right, rgb(0 0 0 / 0.35), black 65%);
-        mask-composite: intersect;
-      }
-    }
   }
 
   @media (max-width: 899px) {
-    .hero {
-      min-height: 0;
-      padding-bottom: max(300px, 46vw);
+    .hero-copy {
+      padding-top: clamp(1.25rem, 8svh - 1.75rem, 2.5rem);
     }
 
-    .hero-sky {
-      display: block;
-      position: absolute;
-      inset: 0 0 max(247px, 38vw);
-      z-index: -2;
-      background: url("/images/hero/high-clouds.svg") center top / 100% 100% no-repeat,
-        linear-gradient(#8ac1ef, #d9edfd 36%, #e4f2ff 65%, #79b5e6);
-      mask-image: linear-gradient(black 96%, transparent);
+    .hero-copy p {
+      margin-top: 0.75rem;
     }
 
-    .hero-sky > div {
-      position: absolute;
-      inset: 0;
-      will-change: opacity;
+    .hero-copy h1 + p {
+      font-size: min(1.25rem, 5vw);
     }
 
-    @media (prefers-reduced-motion: no-preference) {
-      .hero-sky {
-        background: url("/images/hero/high-clouds.svg") center top / 100% 100% no-repeat,
-          linear-gradient(#83bcee, #a3cef3 40%, #bdddf7 86%);
-      }
-    }
-
-    /* the last colour of each gradient is the top of clearSky and openSunset in src/lib/hero-shader.ts */
-    .sky-golden {
-      background: linear-gradient(#a3b6e2, #cdc7e8 26%, #ecd3e0 55%, #f8d3cb 74%, #efc1c5 86%);
-      opacity: var(--sunset-golden, 0);
-    }
-
-    .sky-dusk {
-      background: linear-gradient(#7f8bc0, #9a90c6 30%, #b796c2 58%, #b78fb9 74%, #9c81b1 86%);
-      opacity: var(--sunset-dusk, 0);
-    }
-
-    .sky-lit-clouds {
-      background: linear-gradient(#ffe3d3, #ffd0bd 60%, #ffc2ae);
-      mask: url("/images/hero/high-clouds.svg") center top / 100% 100% no-repeat;
-      opacity: calc(var(--sunset-golden, 0) * (0.9 - 0.4 * var(--sunset-dusk, 0)));
-    }
-
-    :global([data-theme="dark"]) .hero-sky {
-      background: linear-gradient(transparent 20%, #07132899 38%, #07132888 72%, transparent),
-        url("/images/hero/star-field.svg") center top / cover no-repeat,
-        linear-gradient(#071328, #0a172b 45%, #050c19);
-    }
-
-    :global([data-theme="dark"]) .hero-sky > div {
-      display: none;
-    }
-
-    :global([data-theme="dark"]) .twinkling-star {
-      display: block;
+    .hero-copy p + p {
+      margin-top: 1rem;
     }
 
     .hero-copy ul {
+      margin-top: 1.25rem;
       column-gap: clamp(0.65rem, 4vw, 1.5rem);
-    }
-
-    .hero-artwork {
-      object-position: 71% 100%;
-      background-position: 71% 100%;
-    }
-
-    .hero-background {
-      top: auto;
-      bottom: 0;
-      height: max(338px, 52vw);
-      mask-image: linear-gradient(transparent, black 23%, black 87%, transparent);
-      mask-composite: add;
     }
   }
 </style>

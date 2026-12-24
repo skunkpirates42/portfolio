@@ -1,0 +1,43 @@
+<div class="harbour" aria-hidden="true">
+  <canvas data-dock class="dock"></canvas>
+</div>
+
+<style>
+  /* clipped because the dock runs off the right edge, and phones widen the whole page to fit anything that does */
+  .harbour {
+    position: relative;
+    height: 62svh;
+    overflow: clip;
+  }
+
+  .dock {
+    position: absolute;
+    right: 0;
+    bottom: -40px;
+    width: 520px;
+    height: 520px;
+    pointer-events: none;
+  }
+
+  :global(:root:not(:has([data-lake][data-ready]))) .dock {
+    visibility: hidden;
+  }
+
+  @media (max-width: 899px) {
+    .harbour {
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .dock {
+      right: -120px;
+      bottom: calc(20svh - 235px);
+    }
+  }
+
+  @media (max-width: 899px) and (prefers-reduced-motion: reduce) {
+    .dock {
+      bottom: calc(11svh - 235px);
+    }
+  }
+</style>

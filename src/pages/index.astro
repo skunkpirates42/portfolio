@@ -1,11 +1,13 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import LakeScene from "../components/LakeScene.astro";
 import Hero from "../components/Hero.astro";
 import CaseStudy from "../components/CaseStudy.astro";
 import About from "../components/About.astro";
 import SelectedWork from "../components/SelectedWork.astro";
 import ResumeSection from "../components/ResumeSection.astro";
 import Contact from "../components/Contact.astro";
+import Harbour from "../components/Harbour.astro";
 import { getCollection } from "astro:content";
 
 const caseStudies = (await getCollection("case-studies")).sort(
@@ -17,13 +19,15 @@ const caseStudies = (await getCollection("case-studies")).sort(
   title="Peter Ramos - Senior Frontend / Full-Stack Engineer"
   description="Senior frontend and full-stack engineer with 8 years of experience. Owned the frontend for custom reporting at Recharge and built the UK expansion of its AI-powered SMS assistant."
 >
+  <LakeScene />
   <Hero />
-  <section id="work" class="mx-auto max-w-5xl px-6 py-16">
-    <h2 class="text-3xl font-bold sm:text-4xl">Work</h2>
+  <section id="work" class="lake-section mt-0 py-16">
+    <h2 class="lake-panel w-fit py-5 text-3xl font-bold sm:text-4xl">Work</h2>
     {caseStudies.map((entry) => <CaseStudy entry={entry} />)}
   </section>
   <ResumeSection />
   <SelectedWork />
   <About />
   <Contact />
+  <Harbour />
 </BaseLayout>

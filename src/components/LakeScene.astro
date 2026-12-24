@@ -1,0 +1,254 @@
+---
+import { twinklingStars } from "../data/twinkling-stars";
+---
+
+<div data-lake class="lake" aria-hidden="true">
+  <div class="lake-sky">
+    <div class="sky-golden"></div>
+    <div class="sky-dusk"></div>
+    <div class="sky-lit-clouds"></div>
+    {
+      twinklingStars.map(({ left, top, size, rest, peak, seconds, delay }) => (
+        <i
+          class="twinkling-star"
+          style={`left:${left}%;top:${top}%;width:${size}px;height:${size}px;--rest:${rest};--peak:${peak};animation-duration:${seconds}s;animation-delay:-${delay}s`}
+        />
+      ))
+    }
+  </div>
+  <div class="lake-painting">
+    <div class="lake-artwork lake-preview lake-preview-night hidden in-data-[theme=dark]:block"></div>
+    <div class="lake-artwork lake-preview lake-preview-day in-data-[theme=dark]:hidden"></div>
+    <img
+      data-lake-artwork="night"
+      class="lake-artwork hidden in-data-[theme=dark]:block"
+      data-src="/images/hero/summit-night-moon.webp"
+      data-orbit="/images/hero/summit-night-orbit.webp"
+      alt=""
+      width="1902"
+      height="827"
+      fetchpriority="high"
+    />
+    <img
+      data-lake-artwork="day"
+      class="lake-artwork in-data-[theme=dark]:hidden"
+      data-src="/images/hero/summit-day.webp"
+      data-orbit="/images/hero/summit-day-orbit.webp"
+      alt=""
+      width="1902"
+      height="827"
+      fetchpriority="high"
+    />
+    <script is:inline>
+      // Inline so only this theme's artwork is fetched; the head script has already set data-theme. Mirrors artworkForTheme in src/lib/hero-artwork.ts.
+      (() => {
+        const artwork = document.documentElement.dataset.theme === "dark" ? "night" : "day";
+        const image = document.querySelector(`[data-lake-artwork="${artwork}"]`);
+        image.src = image.dataset.orbit;
+        if (artwork === "night") {
+          const preload = document.createElement("link");
+          preload.rel = "preload";
+          preload.as = "image";
+          preload.href = "/images/hero/moon-disc-optimized.webp";
+          document.head.append(preload);
+        }
+      })();
+    </script>
+    <noscript>
+      <img class="lake-artwork" src="/images/hero/summit-day.webp" alt="" width="1902" height="827" />
+    </noscript>
+    <canvas data-lake-canvas data-contour-mask="/images/hero/contour-mask-optimized.webp" class="lake-artwork"></canvas>
+  </div>
+  <canvas data-near-water class="near-water"></canvas>
+  <canvas data-canoe class="canoe"></canvas>
+</div>
+
+<script>
+  import "../scripts/lake-animation";
+  import "../scripts/canoe-animation";
+</script>
+
+<style>
+  .lake-painting {
+    position: fixed;
+    inset: var(--nav-height) 0 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .lake-artwork {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 25%;
+  }
+
+  /* tiny snapshots of the finished canvas, inline so they paint with the page while the artwork downloads */
+  .lake-preview {
+    background-size: 100% 100%;
+    filter: blur(14px);
+    transform: scale(1.06);
+  }
+
+  .lake-preview-day {
+    background-image: url(data:image/webp;base64,UklGRmgFAABXRUJQVlA4WAoAAAAgAAAAXwAANwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggegMAALATAJ0BKmAAOAA+tU6eSyckIqGsFxzI4BaJZAC7M74M3J3uj+U4wcjHnVdTHvOX7XwB8yovLCSCHdbZ/EDXNiydXEu5zopDSZToM1Yby+JRHVzeoWyzDIfETDngmb/NufxHXShJ7RAF/VroTLWpyggiowkKpNiLq24pKaK/4QcLGgiqWupD3xvirKpKSRVkZa9Qnz9KN1IgR0fTqD4lMbGaF9tFleAA/otXTqjOIBUN+WUreyfnpB/kRwmINAUv8beNQd+X45cla+ZxCqlQi1tbaiAel0GuQhCzIxRWVBGy+SKmaHXPqDCqd3JqRREJcQWp9/vGAuSBb4PzdlZwI0qAJw1lXIqbpdebxO4Xh4CWLOdx2Z2gE8inGX+r5m1RAgzLYpg9Z2L6pRHRTz5JvdjySZgo41jJEtPAtSeNR/r7m3Mc6ry1tMFKRj+BnKKltEmPg/Et9aOpjnpuxXTVw+q0WfG6YTKBOAZjwHtKnlRKmjqK3a5lQLJGZQdR2+uxDZQysuq7o7q9RiRQsKVF0fQTC0gEYbgUsNe9hMQM0F7vY0U5mzxNXsJuFpAtXJnRCI55xdybxiEUAJCiv1o6hfX89RdaZb8FILJJY9I8sXz1K6F4YVstPZkr1v2HtyCGwohcbApIPRCLOIChM8fU3ZQrFKzmqjgfmOCv96sNlkDvyvlH85NFe2x1e0cmQe4ObKttY5RUQGaDNGxfSd3YmNukc26ETjvBY1aPSY38B+kE7x4TxI/BcRy9gTZywcQMqaxGtS5PB54PkG2XZE9LHgyln79+4YClzABN/F8x6Zlxr/6geJl9r74uXJ1Oi3STR8NryRH4VaeXJJ+fQbU4bAbrW4XIB0pC/kRsHsHx3NrWpWgUDazB+OPbR3pwo3oxiRj+C14qUxzswdWyX887ePpATmloS/u3Y8gH4vIlzYmFqIflDWS/BMFkNHhbvzfBnliVvWcoETJSlOVS+bLFxNKw841Wn/kfHCknu6yq7kmXM0faYBzKp+qFe3sgonCiCaR7z0zjdegOH/zx77tRONiFN1t8pemHJQRG3Mvq2ElBROcXtDE408WhrUwmfzXi4V09mVAK+CI8bHxuC7jNIR3L2FVQ3WSXY19mjEpYCiumuVVSEUb/ev9E2v/yUhKWl86ikPkhlgaPKqbRax/vbI0qJi1JsC+cwAAA);
+  }
+
+  .lake-preview-night {
+    background-image: url(data:image/webp;base64,UklGRsYEAABXRUJQVlA4WAoAAAAgAAAAXwAANwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDgg2AIAAFAQAJ0BKmAAOAA+tVSiTKckoyIleAxg4BaJZQDOldCYTvRTDW4ZI/ya1gzeQ+wOHSEI84UqYkglECb6EjgQQFggdIeVsNh4AffmsI76VD59Bj+U/a8+HK/1DPvLHPVsXC9TTSVNY1lFKM9Hd3QegHY7zLvMgoKQrfvfmceMYyeu3UkKtH35hz0kDAAA/vh8r2y0Se3OAc8OJ1Xl+O+/M449/y/gnlP+4PmzvT4Due4rqhQGXJV/JrQBVU0j6uL01g1Al1G42bIsU+lVsejN3kbRScfxsQJYD2aYWeWuiMsD7GVyVm2xKvBWPEhLt057hF40zE72S3m5aHzfa4BfEv5/H7o6jI9SWgqbBbW5RDHIFlCa20bDnTZpuqu/nvHp2Ap626HF9QcDP+IMW99aSRCMOPHsxgDhrRDh9qIfh3eKNhBNTiHEfJYz+iXunYfnnvl6ZPDkU/UeIEn+0g0o5WZgkorA2rfALMvMPp6ERBESY/H6rPNy/9TsYvs6EAnIhNjiGrSZ+TPFOibbzGUaJMiSwmcmgbv0Uo0mTuyQANOV5JvFpGelN4EfI70NKDH7439Y5zc/cPv/GrB1Q5JWunJa6hZcmJmoxX8AocA1CGuxLE5nVuVqESc2Y37nGhYSB9XnigQiFQDC2bPmeobX+bEIUldcP22YRBbmVR7ilx8+tfqpydDds2z3wN6wKA9Xs4hkjiJ6MQTUonW2GTLoQdiofraWYmaTkZCQKRl4vez/RjetOLoCzBPuzq5jD1KSNUAHm7A9Wa0S6aB7ii5aHQEi+fcPfnehWZDre7o9h7FXLAsIomQYftIOc40pC5nW6h6F2UdEHYPYhJrsq+DY9pRbhbb1AWxjFCPKb+etorXqfdCbBqf4+fbTRdZmNkneuTkY1j5E0Pj0oxrGw6XaZg7oQ0Ka253jzsZymEG+6XK4Q44FNga8a7uP9a17liiilAH12THTOwAA);
+  }
+
+  /* once the sharp artwork has faded in over it, the blurred layer is dropped rather than composited under the animation */
+  .lake[data-artwork-shown]:not([data-artwork-loading]) .lake-preview {
+    visibility: hidden;
+    transition: visibility 0s linear 0.4s;
+  }
+
+  :is(img, canvas).lake-artwork {
+    transition: opacity 0.4s ease-out;
+  }
+
+  .lake:not([data-artwork-shown]) :is(img[data-lake-artwork], canvas).lake-artwork {
+    opacity: 0;
+  }
+
+  .lake[data-ready] img.lake-artwork,
+  .lake[data-still] canvas.lake-artwork,
+  .lake[data-artwork-loading] :is(img, canvas).lake-artwork {
+    visibility: hidden;
+  }
+
+  .canoe {
+    position: fixed;
+    z-index: 1;
+    left: 0;
+    bottom: 0;
+    width: 520px;
+    height: 520px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+
+  .lake[data-ready] .canoe {
+    opacity: 1;
+  }
+
+  .lake-sky,
+  .near-water,
+  .twinkling-star {
+    display: none;
+  }
+
+  .twinkling-star {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(#fff 25%, #cfe4ff88 45%, transparent 70%);
+    opacity: var(--rest);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .twinkling-star {
+      animation: twinkle ease-in-out infinite;
+    }
+  }
+
+  @keyframes twinkle {
+    0%, 46%, 100% { opacity: var(--rest); }
+    58% { opacity: calc(var(--rest) * 0.55); }
+    67% { opacity: var(--peak); }
+    74% { opacity: calc(var(--rest) * 0.8); }
+    83% { opacity: calc(var(--peak) * 0.75); }
+  }
+
+  @media (max-width: 899px) {
+    .lake-artwork {
+      object-position: 71% 100%;
+    }
+
+    .lake-preview-day {
+      background-image: url(data:image/webp;base64,UklGRsQDAABXRUJQVlA4WAoAAAAgAAAALwAAVgAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDgg1gEAADAMAJ0BKjAAVwA+tUqdSyckIqGuOApo4BaJZAC7OdpdPmGVixtlOuU7JIbDr6IK2q6BWf3U2PeL1gz5H7cQR5EuJDHHVShG8MnWYfY9zMGaechG4dN06pOoHQWSru0PtSLY9L0Rko8jgwAA/t6+CRWZ3E3ADEh9boxM+D21Gq60BAGTwn1nIJ2WXy6rf1bLtoWn6TaU7K6vnf8o4IC5paoIpaVL+JAyaeUt7N3PhkGPy2l0gJh/EATslDK8Uq1lAvCV/xEz3AQdRoNVM/iEU6d4o7Nch2ZWfFeZmGkIE6cIzq9oB7H7h1OcC7Pfw/dQ0Nt09v9GcH5NfH2juQI5JavfNsw+kqryILPOYeHXKadLMdKA54v5Q3tU+buYbPmHias+CABfHKst3ZYTVf7VIETxjs2e3tC7J9TClrFIfwC8riV/rG0PrBP7WUKXl/IgxVdbAuc9MwLPohBS0msmgNG+gCHZ0pk1WTsKQ9/bg+ZDGvSLzsOxwQi5D7bpxo6asq5pTCCnhLfCzojRzoSxbIgPLj4pn14eeCcSlmV3gVy6fow9eb3hB4PiRvcU/7zCH6J/IiViisY4q5gSq2ePVC1maXm8gUJ+F5Juk+tDHrDOlqQJAAAA);
+    }
+
+    .lake-preview-night {
+      background-image: url(data:image/webp;base64,UklGRngDAABXRUJQVlA4WAoAAAAgAAAALwAAVgAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggigEAAFALAJ0BKjAAVwA+tUygSyckIyGsdtug4BaJZwDN/E88yrnTen1s8giU3Dq18VTf2bK8VH7cfhx8MlXEyffZPwfbLhx1bB2lDiWQ02AL4F/TPr99m2dkS5yDY/RW1mvx7HI4AAD++IWtKuPDC4Uvl4MttiouT9ISzlT6weJTir85IMDRgURF7iHVihEe/jpe2T8Cf8kVSTpoVY8BIAbH7ah6cn13hZQbyBDdLHHtt2xWcdUJ09vnyBtElGm7jk/rX+QpbnyyAip/wXrSnCVcm5LK7Mlj87N07clzbfXGnAOf2uIvppOVDPiW075axkSwBg6CaUYLeVInlmeCIyOjuxUUmivte4GIY4Akf51VzGJssUYnihYDaLVKa3vgPAU5lMWtPbrpT0jDV/+onlZBLAFKVVKsMOXq3kywQx0Ml0ZA4z775FUnxkH/x0cyU1RmJ1H27jOKCqDE0KHKyK0XB3XL4jhCZRALgmLjtW2ZeeDqS+p+pEgRsBrMOB00JjtFo/ccYkDLMBgAAAA=);
+    }
+
+    .lake-painting {
+      mask-image: linear-gradient(to top, black calc(var(--painting-height, 100%) * 0.8), transparent var(--painting-height, 100%));
+    }
+
+    .lake-sky {
+      display: block;
+      position: fixed;
+      inset: var(--nav-height) 0 calc(var(--painting-height-at-start, 0px) * 0.6);
+      z-index: -2;
+      pointer-events: none;
+      background: url("/images/hero/high-clouds.svg") center top / 100% 100% no-repeat,
+        linear-gradient(#83bcee, #a3cef3 40%, #bdddf7 86%);
+    }
+
+    .lake-sky > div {
+      position: absolute;
+      inset: 0;
+      will-change: opacity;
+    }
+
+    /* the last colour of each gradient is the top of clearSky and openSunset in src/lib/hero-shader.ts */
+    .sky-golden {
+      background: linear-gradient(#a3b6e2, #cdc7e8 26%, #ecd3e0 55%, #f8d3cb 74%, #efc1c5 86%);
+      opacity: var(--sunset-golden, 0);
+    }
+
+    .sky-dusk {
+      background: linear-gradient(#7f8bc0, #9a90c6 30%, #b796c2 58%, #b78fb9 74%, #9c81b1 86%);
+      opacity: var(--sunset-dusk, 0);
+    }
+
+    .sky-lit-clouds {
+      background: linear-gradient(#ffe3d3, #ffd0bd 60%, #ffc2ae);
+      mask: url("/images/hero/high-clouds.svg") center top / 100% 100% no-repeat;
+      opacity: calc(var(--sunset-golden, 0) * (0.9 - 0.4 * var(--sunset-dusk, 0)));
+    }
+
+    :global([data-theme="dark"]) .lake-sky {
+      background: linear-gradient(transparent 20%, #07132899 38%, #07132888 72%, transparent),
+        url("/images/hero/star-field.svg") center top / cover no-repeat,
+        linear-gradient(#071328, #0a172b 45%, #050c19);
+    }
+
+    :global([data-theme="dark"]) .lake-sky > div {
+      display: none;
+    }
+
+    :global([data-theme="dark"]) .twinkling-star {
+      display: block;
+    }
+
+    /* a copy of the lake's lower edge in front of the text, so the canoe stays in view and panels sink behind the shore */
+    .lake[data-ready] .near-water {
+      display: block;
+      position: fixed;
+      z-index: 3;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: calc(var(--water-height, 0px) + 34px);
+      pointer-events: none;
+      mask-image: linear-gradient(transparent, black 34px);
+    }
+
+    .canoe {
+      z-index: 5;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .canoe,
+    .lake[data-ready] .near-water {
+      display: none;
+    }
+  }
+</style>
