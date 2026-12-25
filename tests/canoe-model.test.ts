@@ -64,3 +64,12 @@ describe("canoe model", () => {
     expect(highestHand(0)).toBeLessThan(1.3);
   });
 });
+
+describe("canoe floor", () => {
+  it("covers everything inside the hull that sits below the water, so the lake never shows through", () => {
+    const { vertices } = buildModel().parts.canoe;
+    const points = Array.from({ length: vertices.length / FLOATS_PER_VERTEX }, (_, index) => vertices.slice(index * FLOATS_PER_VERTEX, index * FLOATS_PER_VERTEX + 3));
+    const reach = (inside: (height: number) => boolean) => Math.max(...points.filter(([, y]) => inside(y)).map(([, , z]) => Math.abs(z)));
+    expect(reach((y) => Math.abs(y - 0.03) < 1e-6)).toBeGreaterThan(reach((y) => y < 0));
+  });
+});

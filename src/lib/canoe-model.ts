@@ -40,6 +40,7 @@ function hullPoint(t: number, around: number): Vector {
 const HULL_STATIONS = Array.from({ length: 41 }, (_, index) => (index / 40) * 2 - 1);
 
 const FLOOR_HEIGHT = 0.03;
+const FLOOR_REACH = 0.97;
 function floorHalfWidth(t: number) {
   const depth = (hullRim(t) - FLOOR_HEIGHT) / (hullRim(t) - hullKeel(t));
   return depth >= 1 ? 0 : hullHalfWidth(t) * Math.sqrt(1 - depth ** (2 / 0.62));
@@ -49,11 +50,12 @@ function addHull(canoe: Mesh) {
   const planking = smoothSurface(48, 18, (row, column) => hullPoint((row / 48) * 2 - 1, column / 18));
   canoe.add(planking, CEDAR).add(reversed(planking), PINE);
   const floor = smoothSurface(40, 1, (row, column) => {
-    const t = (row / 40) * 1.6 - 0.8;
+    const t = ((row / 40) * 2 - 1) * FLOOR_REACH;
     return [(column * 2 - 1) * floorHalfWidth(t), FLOOR_HEIGHT, t * HALF_LENGTH];
   });
   canoe.add(floor, DECKING).add(reversed(floor), DECKING);
   for (const edge of [0, 1]) canoe.add(tube(HULL_STATIONS.map((t) => hullPoint(t, edge)), 0.032), ASH);
+  for (const tip of [-1, 1]) canoe.add(sphere(0.036, 10), ASH, translation(...hullPoint(tip, 0)));
   for (const t of [-0.62, 0.05, 0.58])
     canoe.add(box(hullHalfWidth(t) * 2, 0.04, t < -0.5 ? 0.24 : 0.08), ASH, translation(0, hullRim(t) - 0.05, t * HALF_LENGTH));
 }
