@@ -32,8 +32,19 @@ uniform vec2 artworkSize;
 uniform bool daylight;
 uniform float setting;
 uniform vec2 sunsetStages;
+uniform float recession;
+uniform float waterlineFromBottom;
 
-vec2 artworkUvAt(vec2 canvasUv) { return canvasUv * coverScale + coverOffset; }
+// past its edges the artwork continues as its own mirror image, so the view can be wider than the painting
+// above it, only a strip shorter than the gap over the highest peak is repeated; the day sky is computed and needs none
+const float OPEN_SKY = 0.18;
+vec2 artworkUvAt(vec2 canvasUv) {
+  vec2 position = canvasUv * coverScale + coverOffset;
+  if (!daylight && position.y > 1.0) position.x += 0.37 * floor((position.y - 1.0) / (2.0 * OPEN_SKY) + 0.5);
+  position.x = mod(position.x, 2.0);
+  if (!daylight && position.y > 1.0) position.y = 1.0 - OPEN_SKY + abs(mod(position.y - 1.0, 2.0 * OPEN_SKY) - OPEN_SKY);
+  return vec2(1.0 - abs(1.0 - abs(position.x)), position.y);
+}
 vec2 starPixelAt(vec4 star) { return (star.xy - coverOffset) / coverScale * size; }
 
 float nearestStarDistance(vec2 pixel) {
@@ -112,7 +123,7 @@ float cloudDensity(vec2 point) {
   return bank * 0.63 + (cloudNoise(point * vec2(0.024, 0.037)) - 0.50) * 1.22;
 }
 
-// the top of this sky is the bottom of the CSS sky above it; keep both in step with .hero-sky in Hero.astro
+// the top of this sky is the bottom of the CSS sky above it; keep both in step with .lake-sky in LakeScene.astro
 vec3 openSunset(float altitude) {
   float low = smoothstep(0.17, 0.36, altitude);
   float horizon = smoothstep(0.32, 0.54, altitude);
@@ -149,12 +160,12 @@ vec3 solarSurface(vec2 disc) {
 
 vec3 skyColor(vec3 sky, vec2 point) {
   vec2 start = daylight ? vec2(1410.0, 330.0) : vec2(1403.0, 324.0);
-  float radius = daylight ? 198.0 : 191.0;
+  float radius = (daylight ? 198.0 : 191.0) * recession;
   vec2 center = mix(start, vec2(1310.0, 434.0 + radius), setting);
   vec2 disc = (point - center) / radius;
   float edge = length(point - center) - radius;
   float softness = max(0.5, coverScale.y * artworkSize.y / size.y * 0.55);
-  float halo = exp(-max(edge, 0.0) / 29.0) * (1.0 - smoothstep(65.0, 96.0, edge));
+  float halo = exp(-max(edge, 0.0) / (29.0 * recession)) * (1.0 - smoothstep(65.0, 96.0, edge / recession));
   halo *= 1.0 - smoothstep(0.78, 0.99, setting);
   vec3 glow = daylight ? vec3(1.0, 0.71, 0.32) : vec3(0.48, 0.72, 0.93);
   sky = mix(sky, glow, halo * 0.38);
@@ -171,7 +182,8 @@ float waveSlope(vec2 water) {
        + 0.22 * turbulence(water * vec2(0.009, 0.19) + time.yx) - 0.82;
 }
 
-vec3 landscape(vec2 sceneUv, float reflectionFade) {
+// skyUv is sceneUv before leftRidgeUv bends the terrain, so the sun and moon stay round
+vec3 landscape(vec2 sceneUv, vec2 skyUv, float reflectionFade) {
   vec2 artUv = artworkUvAt(sceneUv);
   vec2 point = vec2(artUv.x, 1.0 - artUv.y) * artworkSize;
   float aboveRidge = ridgeHeight(point.x) - point.y;
@@ -234,8 +246,14 @@ vec3 landscape(vec2 sceneUv, float reflectionFade) {
   float litCrest = lastLight * smoothstep(0.0, 1.0, -aboveRidge) * smoothstep(0.12, 0.74, color.g);
   color = mix(color, daylight ? vec3(1.0, 0.66, 0.35) : vec3(0.79, 0.88, 1.0), litCrest * 0.95);
   color *= 1.0 - 0.18 * twilightEnd * smoothstep(0.0, 120.0, -aboveRidge);
-  float skyCoverage = corridor * smoothstep(-0.45, 0.65, aboveRidge);
-  if (skyCoverage > 0.0) color = mix(color, skyColor(color, point), skyCoverage);
+  float skyX = skyUv.x * coverScale.x + coverOffset.x;
+  vec2 skyPoint = vec2(1.0 - abs(1.0 - abs(skyX)), 1.0 - skyUv.y * coverScale.y - coverOffset.y) * artworkSize;
+  float widening = max(0.0, recession - 1.0);
+  float skyLeft = 1020.0 - 330.0 * widening;
+  float skyRight = 1710.0 + 200.0 * widening;
+  float skyCorridor = smoothstep(skyLeft, skyLeft + 20.0, skyPoint.x) * (1.0 - smoothstep(skyRight, skyRight + 20.0, skyPoint.x));
+  float skyCoverage = skyCorridor * smoothstep(-0.45, 0.65, aboveRidge);
+  if (skyCoverage > 0.0) color = mix(color, skyColor(color, skyPoint), skyCoverage);
   if (!daylight && starDistance <= 40.0) color += starburstsAt(pixel);
   if (copyOverArtwork) {
     float lowSunHaze = daylight ? sunsetStages.x : 0.6;
@@ -347,7 +365,7 @@ void main() {
   vec2 original = artworkUvAt(uv);
   float x = original.x * artworkSize.x;
   float artworkY = (1.0 - original.y) * artworkSize.y;
-  float shore = max(518.0, (1.0 - coverOffset.y - 0.29 * coverScale.y) * artworkSize.y);
+  float shore = max(518.0, (1.0 - coverOffset.y - waterlineFromBottom * coverScale.y) * artworkSize.y);
   float distanceToWater = shore - artworkY;
   float depthInLake = max(0.0, -distanceToWater);
   float bankDistance = artworkY - shore - leftShoreDepth(x);
@@ -372,7 +390,7 @@ void main() {
     sceneUv.y += (depthInLake + reflection + wave * rippleReach * (4.0 + 16.0 * chop)) / (artworkSize.y * coverScale.y);
     sceneUv.x += wave * rippleReach * 10.0 * chop / (artworkSize.x * coverScale.x);
   }
-  vec3 color = landscape(leftRidgeUv(sceneUv, shore), reflectionFade);
+  vec3 color = landscape(leftRidgeUv(sceneUv, shore), sceneUv, reflectionFade);
   if (inWater) {
     vec3 tint = daylight ? vec3(0.015, 0.39, 0.43) : vec3(0.005, 0.15, 0.22);
     float sparkle = smoothstep(0.46, 0.66, wave);

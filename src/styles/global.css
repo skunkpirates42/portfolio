@@ -10,6 +10,7 @@
   --faint: #71717A;
   --accent: #1D4ED8;
   --on-accent: #FFFFFF;
+  --nav-height: 57px;
 
   color-scheme: light;
 }
@@ -57,6 +58,36 @@ h2,
 h3,
 h4 {
   letter-spacing: -0.01em;
+}
+
+@layer components {
+  .lake-section {
+    position: relative;
+    z-index: 2;
+    max-width: 64rem;
+    margin: 26svh auto 0;
+    padding-inline: 1.5rem;
+  }
+
+  .lake-panel {
+    max-width: 46rem;
+    margin-left: -2rem;
+    padding: 2.5rem 2rem;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--ground) 91%, transparent);
+  }
+
+  @media (max-width: 899px) {
+    .lake-section {
+      margin-top: 20svh;
+      padding-inline: 0.75rem;
+    }
+
+    .lake-panel {
+      margin-left: 0;
+      padding-inline: 0.75rem;
+    }
+  }
 }
 
 :focus-visible {

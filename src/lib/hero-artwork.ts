@@ -79,7 +79,7 @@ export interface SunsetStages {
   dusk: number;
 }
 
-function easeBetween(start: number, end: number, value: number): number {
+export function easeBetween(start: number, end: number, value: number): number {
   const progress = Math.min(1, Math.max(0, (value - start) / (end - start)));
   return progress * progress * (3 - 2 * progress);
 }
