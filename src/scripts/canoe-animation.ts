@@ -196,6 +196,7 @@ function startCanoe() {
 
   function start() {
     layout();
+    lake.dataset.canoeAfloat = "true";
     if (!reducedMotion.matches) requestAnimationFrame(animate);
   }
 

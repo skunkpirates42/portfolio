@@ -132,7 +132,7 @@ import { twinklingStars } from "../data/twinkling-stars";
     transition: opacity 0.5s;
   }
 
-  .lake[data-ready] .canoe {
+  .lake[data-canoe-afloat]:not([data-still]) .canoe {
     opacity: 1;
   }
 
@@ -240,7 +240,7 @@ import { twinklingStars } from "../data/twinkling-stars";
       mask-image: linear-gradient(transparent, black 34px);
     }
 
-    .canoe {
+    .lake[data-ready] .canoe {
       z-index: 5;
     }
   }

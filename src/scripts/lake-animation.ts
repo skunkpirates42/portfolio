@@ -321,7 +321,8 @@ function createRenderer(scene: HTMLElement, canvas: HTMLCanvasElement) {
     cancelAnimationFrame(frame);
     lightOpenSky(0);
   }
-  showLeftBankForLayout();
+  followScroll();
+  matchScreen();
   return { show, startMotion, pause };
 }
 
